@@ -1,7 +1,7 @@
 /* 把长页面按 <h1> 分成几栏，一次只显示一栏（手机上不用一路滑到底）。网址 #light 等可直达。 */
 'use strict';
 (() => {
-  const DEF = [['neon', '荧光'], ['psd', 'PSD 上色'], ['overlay', '打光覆盖'], ['art', '艺术字'], ['light', '光照效果']];
+  const DEF = [['neon', '荧光'], ['psd', 'PSD 上色'], ['overlay', '打光覆盖'], ['art', '艺术字'], ['words', '金属字'], ['light', '光照效果']];
   const first = document.body.querySelector('script');
   const nodes = []; for (const n of [...document.body.childNodes]) { if (n === first) break; nodes.push(n); }
   const secs = []; let cur = null;

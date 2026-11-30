@@ -163,6 +163,38 @@ W.Burns 那两层带蒙版的光源副本，蒙版是把强光挡在脸上，对
 ③宽辉光：同色、半径约字高 0.3–0.5、低透明度，叠加模式 lighter，让周围暗物体被染色。
 ④最后再叠一层 1px 的近白高光核心（只在笔画内部），让粗笔画中心最亮。</p>
 
+<h1 style="font-size:18px;margin-top:34px;border-top:1px solid #333;padding-top:18px">金属字（复原两份 PSD 的字：FLY HIGH 铜红、ВОЗЛЕ ТВОЕЙ ЛЮБВИ 铜金）</h1>
+<style>#sec-words select,#sec-words button,#sec-words textarea,#sec-words input[type=number]{min-height:40px;font-size:16px;background:#2b2b2b;color:#eee;border:1px solid #4a4a4a;border-radius:8px;padding:4px 8px;max-width:100%}#sec-words label{display:inline-flex;align-items:center;gap:6px;min-height:44px;max-width:100%;margin-right:10px}#sec-words select,#sec-words input[type=file]{min-width:0;flex:0 1 auto}#sec-words input[type=file]{max-width:220px}#sec-words{overflow-x:clip}#sec-words input[type=range]{height:40px;accent-color:#ffd400;touch-action:pan-y}#sec-words canvas{image-rendering:auto;border-radius:6px}</style>
+<div>
+  <label>样式 <select id="waStyle"><option value="copper">铜红 · FLY HIGH</option><option value="gold">铜金 · ВОЗЛЕ ТВОЕЙ</option></select></label>
+  <label>排列 <select id="waAlign"><option value="stagger">原版错位</option><option value="left">左对齐</option><option value="center">居中</option><option value="right">右对齐</option></select></label><br>
+  <textarea id="waText" rows="3" style="width:100%;max-width:420px;box-sizing:border-box" aria-label="文字，一行一句"></textarea><br>
+  <label>字体 <select id="waFont"><option value="psd">PSD 字体</option><option value="user">我上传的字体</option></select></label>
+  <label>上传字体 <input id="waFile" type="file" accept=".ttf,.otf,.woff,.woff2"></label>
+</div>
+<div>
+  <label>下部压暗 <input id="waPaint" type="range" min="0" max="1.5" step="0.05" value="1"></label>
+  <label>边缘高光 <input id="waEdge" type="range" min="0" max="1.5" step="0.05" value="1"></label>
+  <label>黑外光 <input id="waGlow" type="range" min="0" max="1" step="0.05" value="1"></label>
+  <label>着色强度 <input id="waTint" type="range" min="0" max="2" step="0.05" value="1"></label>
+  <label><input id="waColOn" type="checkbox"> 换颜色 <input id="waCol" type="color" value="#ff4200"></label>
+</div>
+<h2>成品色 <span id="waBusy"></span></h2><canvas id="waC1" width="10" height="10"></canvas>
+<h2>灰金属（不上色）</h2><canvas id="waC0" width="10" height="10"></canvas>
+<h2>按像素导出（手机长按图片保存）</h2>
+<div>
+  <label>形状 <select id="waShape"><option value="sq">正方形</option><option value="tight">按字裁切（数字 = 宽度）</option></select></label>
+  <label>背景 <select id="waBg"><option value="trans">透明</option><option value="black">纯黑</option></select></label>
+  <label>留边 <input id="waPad" type="number" value="1" min="0" max="10" style="width:56px"> px</label>
+  <label>自定义 <input id="waCustom" type="number" placeholder="如 87" min="8" max="2048" style="width:84px"></label>
+  <label><input id="waHalo" type="checkbox" checked> 含黑外光</label>
+</div>
+<div style="color:#ccc">成品色</div><div class="row" id="waOut1" style="margin-top:6px;gap:22px;align-items:flex-end"></div>
+<div style="color:#ccc;margin-top:14px">灰金属</div><div class="row" id="waOut0" style="margin-top:6px;gap:22px;align-items:flex-end"></div>
+<p class="note">按 PSD 图层顺序重算：灰底 145 → 金属图案叠加 → 手绘黑刷 → 亮度/对比度 → 色阶 → 内发光（线性光，1px）→ 斜面（大小 0）→ 黑外发光 → 整体调色。
+每一步都和本机 Photoshop 渲染对过：图案、亮度/对比度、色阶、内发光误差 1 级以内，斜面约 6 级。铜红的渐变映射 PS 2021 打不开，颜色是对 PSD 内嵌的成品核的。
+铜金原字体 Balkara Condensed 没有附带：原文用 PSD 里的字形，改字后用开源的 Ruslan Display；有 Balkara 就上传。字体：Bebas Neue、Ruslan Display、Oswald（OFL）。</p>
+
 <h1 style="font-size:18px;margin-top:34px;border-top:1px solid #333;padding-top:18px">光照效果（复刻 PS「滤镜 › 渲染 › 光照效果」）</h1>
 <div id="le">
 <div class="leBar">
@@ -831,8 +863,10 @@ document.getElementById('artText').oninput = () => { document.getElementById('ar
 /* 「按 PSD 上色」一栏的代码在 psdgrade.js（LUT 数据在 psdgrade_luts.js） */
 </script>
 <script src="psdgrade_luts.js?v=3"></script>
-<script src="psdgrade.js?v=3"></script>
+<script src="psdgrade.js?v=4"></script>
 <script src="overlay.js?v=3"></script>
 <script src="lighting_presets.js?v=2"></script>
 <script src="lighting.js?v=7"></script>
-<script src="tabs.js?v=1"></script>
+<script src="wordart_data.js?v=1"></script>
+<script src="wordart.js?v=4"></script>
+<script src="tabs.js?v=2"></script>

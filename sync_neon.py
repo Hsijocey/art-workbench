@@ -4,7 +4,7 @@ from pathlib import Path
 here = Path(__file__).resolve().parent
 src, dst = here.parent / 'neon-glow-lab', here / 'neon'
 n = 0
-for p in [*src.glob('*.html'), *src.glob('*.js'), *src.glob('*.css'), *(src / 'art').rglob('*'), *(src / 'glowref').rglob('*')]:
+for p in [*src.glob('*.html'), *src.glob('*.js'), *src.glob('*.css'), *(src / 'art').rglob('*'), *(src / 'glowref').rglob('*'), *(src / 'words').rglob('*')]:
     if p.is_file():
         t = dst / p.relative_to(src)
         t.parent.mkdir(parents=True, exist_ok=True)

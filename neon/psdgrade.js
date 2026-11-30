@@ -429,5 +429,5 @@
   $('tlStyle').onchange = () => setStyle(true);
   ['tlKind', 'tlBg', 'tlW', 'tlCol', 'tlBgMode'].forEach(id => $(id).oninput = schedule);
   setStyle(true);
-  window.psdGrade = { get lights() { return lights; }, set lights(v) { lights = v; }, get face() { return face; }, set face(v) { face = v; }, run, render: () => render(), reprep: () => { prepSource(src); fieldsKey = ''; } };
+  window.psdGrade = { lut: (k, r, g, b) => { lutAt(k === 'T' ? LUT_T : LUT_E, r, g, b); return LO; }, get lights() { return lights; }, set lights(v) { lights = v; }, get face() { return face; }, set face(v) { face = v; }, run, render: () => render(), reprep: () => { prepSource(src); fieldsKey = ''; } };
 })();
