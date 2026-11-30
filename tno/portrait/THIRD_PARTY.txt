@@ -1,0 +1,8 @@
+MediaPipe Tasks Vision 0.10.35 / Apache-2.0
+https://github.com/google-ai-edge/mediapipe
+Models: Google MediaPipe Face Landmarker and Selfie Multiclass 256x256.
+Delaunator 5.0.1 / ISC; see vendor/delaunator-LICENSE.
+ipv-layer-tool / AGPL-3.0; see vendor/IPV-AGPL-3.0.txt.
+The complete readable IPV codec source is vendor/ipv-core.js.
+The portrait Python source and data are in portrait.zip.wasm (a ZIP archive).
+Pyodide 0.26.4 and its numpy/scipy/Pillow packages retain upstream licenses.

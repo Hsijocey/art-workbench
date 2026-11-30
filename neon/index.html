@@ -1,0 +1,838 @@
+<!doctype html>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>霓虹光效实验台 · 红 / 金 / 青</title>
+<style>
+  body { background:#1b1b1b; color:#ddd; font:14px system-ui, sans-serif; margin:16px; }
+  h2 { font-size:15px; margin:18px 0 6px; color:#aaa; font-weight:600 }
+  .row { display:flex; gap:16px; align-items:flex-start; flex-wrap:wrap }
+  canvas, img { image-rendering:pixelated; background:#000 }
+  canvas, .ref img, #stackRef { max-width:100%; height:auto }   /* 手机上不横向溢出 */
+  @media (max-width: 700px) { body { margin:8px } label { display:inline-block; margin:4px 10px 4px 0 } }
+  .ref img { height:194px }
+  label { margin-right:14px }
+  .note { color:#888; font-size:12px; max-width:900px; line-height:1.6 }
+</style>
+<link rel="stylesheet" href="lighting.css?v=4">
+<h1 style="font-size:18px">霓虹光效实验台（红 = 粉红霓虹，金 = 柠檬金霓虹，青 = W.Burns 荧光国徽）</h1>
+<div>
+  <label>预设 <select id="preset"><option value="red">红</option><option value="gold">金</option><option value="cyan">青（W.Burns 荧光国徽）</option><option value="mono">单色（任意颜色）</option><option value="grad">渐变荧光</option></select></label>
+  <span id="monoBox" style="display:none"><label>荧光颜色 <input id="neonCol" type="color" value="#ff3df5"></label></span>
+  <span id="satBox" style="display:none"><label title="0 = 和红/金/青一样近白的霓虹字身；往右字身越接近纯色，渐变越明显">字身浓度 <input id="neonSat" type="range" min="0" max="1" step="0.05" value="0.55"></label></span>
+  <span id="gradBox" style="display:none">
+    <label>渐变配色 <select id="gradPre"></select></label>
+    <label><input id="g1" type="color"> → <input id="g2" type="color"> → <input id="g3" type="color"> <label style="margin:0"><input id="g3on" type="checkbox"> 第三色</label></label>
+    <label>方向 <select id="gradDir"><option value="v">上 → 下</option><option value="h">左 → 右</option></select></label>
+  </span>
+  <label>强度 <input id="amt" type="range" min="0" max="2" step=".05" value="1"></label>
+  <label>背景 <select id="bg"><option value="photo">暗照片</option><option value="black">纯黑</option></select></label>
+  <label>上传白色/任意 PNG 图标 <input id="up" type="file" accept="image/*"></label>
+  <label title="JPG 或白底/黑底图片没有透明通道，会整块发光；勾上就按四个角的颜色把底色抠成透明"><input id="upKey" type="checkbox" checked> 去纯色底</label>
+  <button id="upGo" style="display:none">导出这张 ↓</button>
+</div>
+<h2>渲染结果（1×，下方 2× 放大）</h2>
+<div class="row"><canvas id="out" width="560" height="230"></canvas></div>
+<div class="row" style="margin-top:8px"><canvas id="zoom" width="1120" height="460"></canvas></div>
+<h2>叠字预设（2–3 行荧光字上下压叠，参考图 12）</h2>
+<div>
+  <label>第 1 行（最后面）<input id="s1" value="СТРАХОВКА" size="12"> 字号 <input id="z1" type="number" value="21" style="width:46px"></label>
+  <label>第 2 行 <input id="s2" value="ПОСОБИЯ" size="12"> 字号 <input id="z2" type="number" value="28" style="width:46px"></label>
+  <label>第 3 行（最前面，留空 = 两行）<input id="s3" value="ПЕНСИИ" size="12"> 字号 <input id="z3" type="number" value="43" style="width:46px"></label>
+</div>
+<div style="margin-top:6px">
+  <label>压叠 <input id="ov" type="range" min="0" max="0.35" step=".01" value="0.12"> </label>
+  <label>外光大小 <input id="gsz" type="range" min="0.2" max="1.2" step=".05" value="0.55"></label>
+  <label>后排压暗 <input id="burn" type="range" min="0" max="1.5" step=".05" value="1"></label>
+  <label>对齐 <select id="al"><option value="center">居中</option><option value="left">左</option><option value="right">右</option></select></label>
+</div>
+<div class="row" style="margin-top:8px"><canvas id="stack" width="420" height="200"></canvas><canvas id="stackZ" width="840" height="400"></canvas><img id="stackRef" src="glowref/12.png" style="height:264px"></div>
+
+<h2>按像素导出（PNG，正方形，手机长按图片即可保存）</h2>
+<div>
+  <label>导出哪个 <select id="exItem">
+    <option value="stack">叠字</option><option value="text">英文两行字</option><option value="zh">中文字</option>
+    <option value="rings">圆环</option><option value="icon">图标（红 = 骷髅 / 金 = 网络）</option><option value="upload">上传的图标</option>
+  </select></label>
+  <label>背景 <select id="exBg"><option value="trans">透明</option><option value="black">纯黑</option></select></label>
+  <label>留边 <input id="exPad" type="number" value="1" min="0" max="10" style="width:40px"> px</label>
+  <label>自定义尺寸 <input id="exCustom" type="number" placeholder="如 64" min="8" max="2048" style="width:70px"></label>
+  <label><input id="exGlow" type="checkbox" checked> 含外光（取消 = 只按字身裁切，光晕可能被切掉）</label>
+</div>
+<div class="row" id="exOut" style="margin-top:10px;gap:22px;align-items:flex-end"></div>
+<p class="note" id="exNote"></p>
+
+<h1 style="font-size:18px;margin-top:34px;border-top:1px solid #333;padding-top:18px">按 PSD 上色（黑白素材 → 青 / 红 / 铜 / 金，按原 PSD 的图层流程重建）</h1>
+<div>
+  <label>上传素材（黑白或彩色，透明背景保留） <input id="tlUp" type="file" accept="image/*"></label>
+  <label>风格 <select id="tlStyle">
+    <option value="teal_wburns">青 · W.Burns（荧光国徽当光源，5 层）</option>
+    <option value="teal_pc09">青 · 李作成那张（glow 当光源，4 层）</option>
+    <option value="red_p399">红 · p399（WAR 那张）</option>
+    <option value="copper_trump">铜红 · Trump（FLY HIGH 那张）</option>
+    <option value="gold">金（PSD 里没有金色样本：红色流程换金色渐变映射）</option>
+  </select></label>
+  <label title="成品灰图 = 已经打好光、只是去了色（比如把成品去色）：只上颜色，明暗保持不变。&#10;未打光原图 = 还没做光影的抠图素材：按 PSD 叠光，明暗也会跟着变。">素材 <select id="tlKind"><option value="match">成品灰图（只上色，明暗不变）</option><option value="raw">未打光的原图（按 PSD 叠光）</option></select></label>
+</div>
+<div style="margin-top:6px">
+  <label>点图设置 <select id="tlClick"><option value="light">光源（替换）</option><option value="add">再加一个光源</option><option value="face">脸部保护区</option></select></label>
+  <label title="青：发光体的大小，光源副本跟着它放大（越大，青色铺得越开）；红 / 铜 / 金：红色映射加强、加深减淡白斑的范围。「成品灰图」模式下明暗锁定，只改颜色。">光源半径 <input id="tlR" type="range" min="0.05" max="0.6" step="0.01" value="0.3"> <span id="tlRV"></span></label>
+  <label title="青色两种：光源（荧光）颜色，任意颜色都行，光源副本和发光体都用它；红 / 铜 / 金的主色在下面图层表「渐变映射」里两个颜色改">光源 / 荧光颜色 <input id="tlCol" type="color" value="#9df4f9"></label>
+  <button id="tlAuto">自动找光源</button>
+  <button id="tlClr">清除脸部保护</button>
+  <label title="可选：单独上传发光体（如荧光国徽，透明 PNG），按素材画布大小铺满；不传就用上面的圆形光源">光源图（可选）<input id="tlLight" type="file" accept="image/*"></label>
+  <label title="素材是带纯色底的截图时（PSD 里底是透明的，不会被光源染色）：自动找出和边框连通的纯色底">纯色底 <select id="tlBgMode"><option value="keep">保留原样（不上色）</option><option value="clear">变透明</option><option value="color">一起上色</option></select></label>
+  <label>预览背景 <select id="tlBg"><option value="#262626">深灰</option><option value="#000">纯黑</option><option value="check">棋盘格</option></select></label>
+</div>
+<div class="row" style="margin-top:8px;align-items:flex-start;gap:12px">
+  <div><div class="note">原图（点图放光源：黄圈；脸部保护：蓝圈）</div><canvas id="tlIn" width="10" height="10" style="cursor:crosshair"></canvas></div>
+  <div><div class="note">上色后（实际像素） <span id="tlBusy"></span></div><canvas id="tlOut" width="10" height="10"></canvas></div>
+</div>
+<div id="tlLayers" style="margin-top:8px;font-size:13px;line-height:1.9"></div>
+<div style="margin-top:8px">
+  <label>导出宽度 <input id="tlW" type="number" placeholder="留空 = 原尺寸" min="8" max="4096" style="width:110px"> px</label>
+  <a id="tlDl" style="margin-left:10px;color:#9cf;display:none">下载 PNG</a>
+  <img id="tlImg" style="display:none">
+</div>
+<p class="note">怎么做的：直接照 PSD 的图层顺序和参数算（不是拟合出来的一键查表）。四份 PSD 共同的做法：①素材先去色（黑白调整默认值）；
+②把发光体（荧光国徽 / glow / 火光）复制几份、高斯模糊 15px（按 170px 画布）、剪贴到素材上，用叠加 / 颜色 / 线性减淡上色，各层的不透明度、放大倍数、偏移都照 PSD；
+W.Burns 那两层带蒙版的光源副本，蒙版是把强光挡在脸上，对应这里的「脸部保护区」；③最上面整体调色：青色两张只有 Fuji ETERNA LUT 40%；
+红 / 铜两张是 渐变填充（深紫→透明，柔光或叠加 30%）→ 渐变映射 15% → 渐变填充 → TealOrangePlusContrast LUT 40% → 红→橙渐变映射（叠加 100%，带手绘蒙版）→ 自然饱和度 → 加深减淡柔光层 33% → ETERNA LUT 40%。
+手绘的蒙版和加深减淡层按光源位置生成（光源附近强、底部压暗），强度可调。<br>
+核对结果：用 PSD 里真实的光源副本，W.Burns 人像 / 徽章 / 文字的颜色误差 1.1 / 3.1 / 5.2 色阶，pc09 人像 / 坦克 1.7；红色整体调色栈 1.4–1.5。
+网页版只有一张拍平的图、光源是自动或手点的：在你给的 W.Burns 黑白 / 彩色同图上，暗部差 1–3 色阶、脸部中间调差 5 左右，国徽外圈亮部还偏青一些；红 / 铜的手绘蒙版只能按光源位置和半径估。
+「成品灰图」模式：逐像素反推「打光前的灰度」，使上色后的亮度正好等于你的灰图，所以只加颜色不改明暗（反推不到的极暗处——多半是背景——按比例压回原亮度，不会被光源抬成一层青雾）。手机：长按下面的图保存。</p>
+
+<h1 style="font-size:18px;margin-top:34px;border-top:1px solid #333;padding-top:18px">一键打光覆盖（半透明渐变光 PNG，做完后整张盖上去）</h1>
+<div>
+  <label>配色 <select id="ovPre"></select></label>
+  <label><input id="ov1" type="color"> → <input id="ov2" type="color"> → <input id="ov3" type="color"> <label style="margin:0"><input id="ov3on" type="checkbox"> 第三色</label></label>
+  <label>形状 <select id="ovShape"><option value="linear">线性（按角度）</option><option value="radial">径向（点图放光源）</option><option value="side">侧光（一侧亮、另一侧透明）</option></select></label>
+  <label>角度 <input id="ovAng" type="range" min="0" max="360" step="1" value="135"> <span id="ovAngV"></span></label>
+</div>
+<div style="margin-top:6px">
+  <label title="最实的地方有多不透明">不透明度 <input id="ovOp" type="range" min="0.1" max="1" step="0.01" value="0.6"> <span id="ovOpV"></span></label>
+  <label title="0 = 整张一样实；往右越往渐变末端越透明（像光从第一个颜色那边打过来）">透明度衰减 <input id="ovFall" type="range" min="0" max="1" step="0.01" value="0.35"> <span id="ovFallV"></span></label>
+  <label title="径向光的大小（占长边）">径向半径 <input id="ovRad" type="range" min="0.2" max="1.5" step="0.01" value="0.8"></label>
+  <label>尺寸 <input id="ovW" type="number" value="170" min="8" max="4096" style="width:64px"> × <input id="ovH" type="number" value="150" min="8" max="4096" style="width:64px"></label>
+</div>
+<div style="margin-top:6px">
+  <label>预览底图（可选，尺寸会跟着它） <input id="ovBase" type="file" accept="image/*"></label>
+  <button id="ovFromPsd" title="把上面「按 PSD 上色」的结果拿来当底图">用上面上色的结果</button>
+  <label title="只影响预览和「合成图」；导出的覆盖 PNG 本身是普通半透明图，在 PS 里可以再选混合模式">预览混合 <select id="ovMode"><option value="source-over">正常</option><option value="soft-light">柔光</option><option value="overlay">叠加</option><option value="screen">滤色</option><option value="color">颜色</option><option value="hard-light">强光</option></select></label>
+</div>
+<div class="row" style="margin-top:8px;align-items:flex-start;gap:12px">
+  <div><div class="note">覆盖层本身（棋盘格 = 透明；点图设径向光中心）</div><canvas id="ovCv" width="10" height="10" style="cursor:crosshair"></canvas></div>
+  <div><div class="note">盖到底图上的效果</div><canvas id="ovPrev" width="10" height="10"></canvas></div>
+</div>
+<div style="margin-top:8px"><a id="ovDl" style="color:#9cf;display:none">下载覆盖层 PNG</a> <a id="ovDl2" style="margin-left:14px;color:#9cf;display:none">下载合成图 PNG</a></div>
+<div class="row" style="margin-top:6px;gap:16px"><img id="ovImg" style="display:none"><img id="ovImg2" style="display:none"></div>
+<p class="note">颜色在 OKLab 里插值（比直接 RGB 混过渡更顺，不会在中间发灰）、带缓入缓出，并加了 ±0.5 级的抖动防止色带。线性 = 按角度从第一个颜色渐变到最后一个；
+径向 = 从你点的位置向外；侧光 = 线性但另一端完全透明。导出的覆盖层是普通半透明 PNG，盖在成品上（PS 里放最上层，正常 / 柔光 / 叠加都可以试）。
+配色和上面的渐变荧光共用一套（uiGradients 里挑的亮色组 + 黄→橙、蓝→青）。</p>
+
+<h1 style="font-size:18px;margin-top:34px;border-top:1px solid #333;padding-top:18px">艺术字（金属花体字，仿 economic_boom.psd 的 ℛℳ）</h1>
+<div>
+  <label>字 <select id="artSrc"><option value="orig">原版 ℛℳ（PSD 里的字形）</option><option value="custom">自己输入 →</option></select></label>
+  <label><input id="artText" value="RM" size="6"> （Cambria Math 花体，字母自动转成花体）</label>
+</div>
+<h2>预览（左：打光　右：不打光；上面 1:1，下面放大）</h2>
+<div class="row" style="align-items:flex-end">
+  <canvas id="artRef" width="64" height="64" title="PSD 原图"></canvas>
+  <canvas id="artLit1" width="64" height="64"></canvas><canvas id="artDark1" width="64" height="64"></canvas>
+  <span class="note">← 第一个是 PSD 原图（带火箭），后两个是本工具 1:1</span>
+</div>
+<div class="row" style="margin-top:8px"><canvas id="artLitZ" width="512" height="256"></canvas><canvas id="artDarkZ" width="512" height="256"></canvas></div>
+<h2>按像素导出（两种模式各一套，手机长按图片保存）</h2>
+<div>
+  <label>背景 <select id="artBg"><option value="trans">透明</option><option value="black">纯黑</option><option value="psd">原底色 #000A0D</option></select></label>
+  <label>留边 <input id="artPad" type="number" value="1" min="0" max="10" style="width:40px"> px</label>
+  <label>自定义尺寸 <input id="artCustom" type="number" placeholder="如 64" min="8" max="2048" style="width:70px"></label>
+  <label><input id="artGlow" type="checkbox" checked> 含黑色暗边（取消 = 只按字身裁切）</label>
+</div>
+<div style="margin-top:8px;color:#ccc">打光</div>
+<div class="row" id="artOutLit" style="margin-top:6px;gap:22px;align-items:flex-end"></div>
+<div style="margin-top:14px;color:#ccc">不打光</div>
+<div class="row" id="artOutDark" style="margin-top:6px;gap:22px;align-items:flex-end"></div>
+<p class="note">做法（从 PSD 图层样式里读出来的，再和原图逐像素对过，亮度相关 0.94）：字身 = 金属划痕图案（PSD 自带 Pattern 2，缩放约 70%）→ 黑色渐变叠加（正片叠底约 75%，角度 101°，下暗上亮）→ 细斜面浮雕（角度 120° 高度 30°，高光 线性光 白、阴影 正片叠底 黑）→ 字下面黑色外发光（大小 4）+ 投影（大小 3 扩展 35%）。
+打光 = 再叠两团暖光（「叠加」模式）：黄 #F7DA5A 60% 在 M 中部、橙 #DE8F21 30% 在 M 上方。不打光 = 去掉这两团，就是冷银色金属字。</p>
+
+<h2>参考（用户截图）</h2>
+<div class="row ref" id="refs"></div>
+<p class="note">配方（来自 work/glow_profile.py 的量测）：①字面竖向渐变——红：顶 #FADCE2 → 底 #FF6A82；金：顶 #F5E9C2 → 底 #EEE05E（越往下越饱和）。
+②紧光晕：主体色（红 #D2304E / 金 #D07410，比字面更深、更偏橙）贴着字边 1–2px，距字 2px 处亮度掉到约 40%。
+③宽辉光：同色、半径约字高 0.3–0.5、低透明度，叠加模式 lighter，让周围暗物体被染色。
+④最后再叠一层 1px 的近白高光核心（只在笔画内部），让粗笔画中心最亮。</p>
+
+<h1 style="font-size:18px;margin-top:34px;border-top:1px solid #333;padding-top:18px">光照效果（复刻 PS「滤镜 › 渲染 › 光照效果」）</h1>
+<div id="le">
+<div class="leBar">
+  <label class="leFile">选图片<input id="leUp" type="file" accept="image/*"></label>
+  <button id="leSample">示例图</button>
+  <select id="lePreset" aria-label="灯光预设"></select>
+  <select id="leBg" aria-label="预览背景"><option value="#262626">深灰底</option><option value="#000">纯黑底</option><option value="check">棋盘格</option></select>
+</div>
+<div class="leGrid">
+  <div id="leTop">
+    <div id="leStage">
+      <div id="leZoom"><canvas id="leView" width="10" height="10"></canvas><canvas id="leOvl" width="10" height="10"></canvas></div>
+      <div id="leEmpty">先选一张图片，或者点「示例图」试试</div>
+    </div>
+    <div id="leTools">
+      <button data-mode="move" class="on">移动灯</button><button data-mode="dir">转方向</button><button data-mode="hgt">灯高低</button><button data-mode="lasso">圈选</button><button data-mode="poly">点选</button>
+    </div>
+    <div id="leSub">
+      <div id="leHint"></div>
+      <button id="leUndo" disabled>撤销</button><button id="leCmp">按住看原图</button><button id="leZoomFit" hidden>还原缩放</button>
+      <button id="lePolyBack" hidden>退一个点</button><button id="lePolyDone" hidden>完成选区</button>
+    </div>
+    <div id="leTabs"><button data-p="light" class="on">光源</button><button data-p="bump">立体</button><button data-p="mat">材质</button><button data-p="sel">选区</button><button data-p="out">导出</button></div>
+  </div>
+  <div>
+    <div class="lePanel on" data-p="light"><h3>光源</h3>
+      <div id="leLights"></div>
+      <div class="leBar"><button id="leAdd_point">＋点光</button><button id="leAdd_spot">＋聚光灯</button><button id="leAdd_infinite">＋无限光</button><button id="leDel">删除选中</button></div>
+      <div id="leLightBox">
+        <div class="leBar" style="margin-top:8px"><select id="leType" aria-label="灯的类型"><option value="point">点光</option><option value="spot">聚光灯</option><option value="infinite">无限光</option></select>
+          <label>颜色 <input id="leColor" type="color"></label></div>
+        <div id="leDirRow">
+          <div id="leDialBox"><canvas id="leDial" width="264" height="264"></canvas><div class="note">光从哪边来：在圆里拖动。<br>越靠边 = 越斜，立体感越强；圆心 = 正上方直射。</div></div>
+          <div class="leRow" data-r="leAz|方向°|0|360"></div>
+          <div class="leRow" data-r="leEl|仰角°|1|90"></div>
+        </div>
+        <div class="leRow" data-r="leInt|强度|-100|100"></div>
+        <div id="leHotRow"><div class="leRow" data-r="leHot|聚光|0|100"></div></div>
+        <div id="leZRow"><div class="leRow" data-r="leZ|灯的高度|1|1000"></div></div>
+      </div>
+    </div>
+    <div class="lePanel" data-p="bump"><h3>立体</h3>
+      <div class="leBar" id="leBump"><button data-b="none,0,0">关</button><button data-b="r,12,0">细浮雕</button><button data-b="r,30,2">适中</button><button data-b="r,60,6">整块鼓起</button></div>
+      <div class="leBar" style="margin-top:8px"><label>纹理 <select id="leTex"><option value="none">无</option><option value="r">红</option><option value="g">绿</option><option value="b">蓝</option><option value="a">透明度（图标外形）</option></select></label></div>
+      <div class="leRow" data-r="leHgt|高度|0|100"></div>
+      <div class="leRow" data-r="leSmooth|高度图平滑|0|30"></div>
+      <div class="note" style="line-height:1.5">选一个通道当高度图（白 = 凸起），高度越大起伏越强。四个快捷按钮和「高度图平滑」不是 PS 参数；平滑 0 = 和 PS 一样。把灯调斜，起伏会更明显。</div>
+    </div>
+    <div class="lePanel" data-p="mat"><h3>材质与环境</h3>
+      <div class="leBar"><label>着色 <input id="leColz" type="color"></label></div>
+      <div class="leRow" data-r="leExp|曝光度|-100|100"></div>
+      <div class="leRow" data-r="leGlos|光泽|-100|100"></div>
+      <div class="leRow" data-r="leMet|金属质感|-100|100"></div>
+      <div class="leRow" data-r="leAmb|环境|-100|100"></div>
+    </div>
+    <div class="lePanel" data-p="sel"><h3>只照圈出来的地方</h3>
+      <div class="leBar"><button id="leAddSel">加选：关</button><button id="leInvB">反选：关</button><button id="leSelClear">清除选区</button></div>
+      <input id="leInv" type="checkbox" hidden>
+      <div class="leRow" data-r="leFeather|羽化|0|80"></div>
+      <div class="note" style="line-height:1.5">用图下面的「圈选」按住画一圈，或「点选」逐点点出来再按「完成选区」。双指可放大图片画细处。光照只作用在圈内。</div>
+    </div>
+    <div class="lePanel" data-p="out"><h3>导出</h3>
+      <div class="leBar"><button id="leExport">导出 PNG（原尺寸）</button><button id="leShare" hidden>保存 / 分享</button><a id="leDl" style="color:#9cf;display:none"></a></div>
+      <img id="leImg" alt="导出结果，可长按保存" style="display:none">
+    </div>
+    <div class="note"><span id="leTime"></span></div>
+  </div>
+</div>
+</div>
+<p class="note">怎么复刻的：直接驱动本机 Photoshop 2021 跑这个滤镜，一次只改一个参数，渲染了一百多张对照图，反推出公式（见 lighting.js 顶部注释）。
+和 PS 实际输出比：81 张单参数测试平均差 0.26 个色阶（就是 8 位取整误差，最大差 1）；PS 自带的 17 个预设套在一张 817×622 的真实照片上，平均差 0.33 个色阶。
+参数对应：强度 = 灯的倍数×25（PS 界面一样）；聚光 0–100 对应光锥边缘的软硬；着色 = 环境光的颜色；曝光度只放大灯光、不放大环境光；光泽决定反光强弱，金属质感决定反光是白色（塑料）还是物体本身的颜色（金属）；
+纹理 + 高度 = 把选中的通道当高度图（白 = 高），算出法线打光，这就是「立体感」的来源：高度越大起伏越强（高度 1–100 都实测过）。
+「透明度」一项用图片的透明通道当高度，适合给抠好的图标打出浮雕边（PS 里对应带透明的图层；公式和红/绿/蓝通道相同，这一项没有单独和 PS 对比过）。
+另外两点和 PS 不同：①PS 界面里的光锥夹角固定 90°，这里也固定；②PS 预设「交叉光」里的光泽存的是 1400（超出界面范围），PS 实际就按 1400 算，这里也照样保留（滑杆只显示到 100，一动就回到正常范围）。</p>
+<script>
+const PRESETS = {
+  red:  { top:'#f8dee2', mid:'#fa96a8', bot:'#fe6880', halo:'205,70,98',  bloom:'230,60,95',  core:'255,236,240' },
+  gold: { top:'#f4e8be', mid:'#f2e596', bot:'#f0e462', halo:'214,140,44', bloom:'235,150,30', core:'255,250,225' },
+  // 青：量自 2026-04-04_WBurns.psd 的荧光国徽（字身颜色叠加白、外发光 滤色 #0AD6E8 8px）：字身 243,255,255，近光晕 88,234,243
+  cyan: { top:'#f6ffff', mid:'#e2fcfd', bot:'#b4f3f8', halo:'10,214,232', bloom:'10,214,232', core:'255,255,255', seamRGB:'0,28,34' },
+};
+const REFS = { red:['1','2','3','4'], gold:['5','6','7','8','9','10','11'], cyan:['13'], mono:[], grad:[] };
+
+/* ===== 任意颜色 / 渐变荧光 =====
+   单色：按红/金/青三套量出来的规律从一个颜色生成整套（字面 顶≈90% 白 → 中 60% → 底 35% 白，紧光晕 = 该色略压暗，宽辉光 = 该色，
+   叠字后排底部往该色的深色「烧」）。渐变：每个颜色各渲一遍完整的霓虹（字面 + 光晕 + 辉光），再按位置用三角权重混合，
+   所以光晕和辉光也跟着渐变，不只是字面变色。配色取自 uiGradients（github.com/ghosh/uiGradients）里亮度够、适合发光的几组 + 常用的黄→橙、蓝→青。 */
+const GRAD_PRESETS = [
+  ['黄 → 橙', ['#ffe14d', '#ff7a1a']], ['蓝 → 青', ['#2f6bff', '#22e6ff']],
+  ['Mango 芒果', ['#ffe259', '#ffa751']], ['Juicy Orange 橙汁', ['#ffc837', '#ff8008']], ['Citrus Peel 柑橘', ['#fdc830', '#f37335']],
+  ['Flare 火光', ['#f5af19', '#f12711']], ['Ibiza Sunset 日落', ['#ff6a00', '#ee0979']], ['Sweet Morning 晨光', ['#ffc371', '#ff5f6d']],
+  ['Bloody Mary 血腥玛丽', ['#ff512f', '#dd2476']], ['Shifter 洋红', ['#f80759', '#bc4e9c']],
+  ['Blue Raspberry 蓝莓', ['#00b4db', '#0083b0']], ['Neon Life 霓虹绿青', ['#b3ffab', '#12fff7']], ['Summer Dog 薄荷', ['#a8ff78', '#78ffd6']],
+  ['Quepal 翡翠', ['#38ef7d', '#11998e']], ['Electric Violet 电紫', ['#8e54e9', '#4776e6']], ['Azure Pop 粉青', ['#ef32d9', '#89fffd']],
+  ['Sublime Vivid 粉蓝', ['#fc466b', '#3f5efb']], ['Rose Water 玫瑰水', ['#e55d87', '#5fc3e4']], ['Wiretap 紫红橙', ['#8a2387', '#e94057', '#f27121']],
+  ['金 → 白（暖光）', ['#fff3c4', '#ffb300']], ['粉 → 紫', ['#ff7ad9', '#9b4dff']], ['青 → 紫', ['#22e6ff', '#a64dff']],
+];
+const hexRGB = h => [1, 3, 5].map(i => parseInt(h.substr(i, 2), 16));
+const rgbHex = a => '#' + a.map(v => Math.max(0, Math.min(255, Math.round(v))).toString(16).padStart(2, '0')).join('');
+const tint = (c, t) => c.map(v => v + (255 - v) * t);           // 往白混
+const shade = (c, k) => c.map(v => v * k);                       // 压暗
+function colorPreset(hex, sat) {
+  // sat = 字身浓度：0 = 和红/金/青一样近白的霓虹字身，1 = 字身接近纯色（渐变才看得清）；只缩放往白混的比例，光晕不变
+  if (sat == null) sat = +((document.getElementById('neonSat') || {}).value || 0.5);
+  const c0 = hexRGB(hex), hx = (a) => rgbHex(a), rgb = a => a.map(Math.round).join(','), kk = 1 - 0.75 * sat;
+  const c = c0, tint = (a, t) => a.map(v => v + (255 - v) * t * kk);
+  return {
+    top: hx(tint(c, .9)), mid: hx(tint(c, .6)), bot: hx(tint(c, .35)),
+    halo: rgb(shade(c, .85)), bloom: rgb(c), core: rgb(tint(c, .93)), seamRGB: rgb(shade(c, .13)),
+    stack: [
+      [[0, hx(tint(c, .9))], [.5, hx(tint(c, .6))], [1, hx(tint(c, .35))]],
+      [[0, hx(tint(c, .88))], [.3, hx(tint(c, .7))], [.5, hx(tint(c, .45))], [.7, hx(tint(c, .15))], [1, hx(shade(c, .85))]],
+      [[0, hx(tint(c, .82))], [.27, hx(tint(c, .62))], [.45, hx(tint(c, .38))], [.64, hx(tint(c, .12))], [.82, hx(shade(c, .82))], [1, hx(shade(c, .66))]],
+    ],
+  };
+}
+const $v = id => document.getElementById(id).value;
+function gradColors() { const a = [$v('g1'), $v('g2')]; if (document.getElementById('g3on').checked) a.push($v('g3')); return a; }
+function getP() {
+  const k = preset.value;
+  if (k === 'mono') return colorPreset($v('neonCol'));
+  if (k === 'grad') return Object.assign(colorPreset($v('g1')), { grad: gradColors(), dir: $v('gradDir') });
+  return PRESETS[k];
+}
+function getStack(name) { return name === 'mono' ? colorPreset($v('neonCol')).stack : name === 'grad' ? colorPreset($v('g1')).stack : STACK[name]; }
+// 渐变荧光：每个颜色渲一整套，再按位置三角权重相加（lighter 相加预乘色 = 精确的线性插值）
+function neonX(dst, mask, x, y, P, amt = 1, bands, phase) {
+  if (!P.grad) return neon(dst, mask, x, y, P, amt, bands, phase);
+  const gs = P.glowSize == null ? 1 : P.glowSize, pad = Math.ceil(mask.height * 1.4 * gs) + 16;
+  const W = mask.width + pad * 2, H = mask.height + pad * 2;
+  const acc = document.createElement('canvas'); acc.width = W; acc.height = H; const ga = acc.getContext('2d');
+  const bs = bands || [[0, mask.height]];
+  // 渐变跨度（acc 坐标）：给了 gradRange（叠字整块）就用它，否则用本元素自己的字身范围
+  let a0, a1;
+  if (P.dir === 'h') { a0 = pad; a1 = pad + mask.width; }
+  else if (P.gradRange) { a0 = P.gradRange[0] - (y - pad); a1 = P.gradRange[1] - (y - pad); }
+  else { a0 = pad + bs[0][0]; a1 = pad + bs[bs.length - 1][1]; }
+  const n = P.grad.length;
+  P.grad.forEach((col, i) => {
+    const C = colorPreset(col), Pi = Object.assign({}, P, C, { grad: null });
+    Pi.stops = P.depth != null ? stackStopsArr(C.stack, P.depth, P.burn) : undefined;
+    const t = document.createElement('canvas'); t.width = W; t.height = H; const g = t.getContext('2d');
+    neon(g, mask, pad, pad, Pi, amt, bands, phase);
+    const lg = P.dir === 'h' ? g.createLinearGradient(a0, 0, a1, 0) : g.createLinearGradient(0, a0, 0, a1);
+    for (let j = 0; j < n; j++) lg.addColorStop(n === 1 ? 0 : j / (n - 1), j === i ? 'rgba(0,0,0,1)' : 'rgba(0,0,0,0)');
+    g.globalCompositeOperation = 'destination-in'; g.fillStyle = lg; g.fillRect(0, 0, W, H);
+    ga.globalCompositeOperation = 'lighter'; ga.drawImage(t, 0, 0);
+  });
+  dst.drawImage(acc, x - pad, y - pad);
+}
+
+/* 核心：把任意 alpha 形状（字、圆环、图标）变成霓虹。mask = 画好形状的 canvas（颜色不限，只用 alpha）。
+   bands = [[y0,y1],...] 每一行字/每个图标的竖向范围，用来铺字面渐变；不给就用整张的范围。 */
+function neon(dst, mask, x, y, P, amt = 1, bands, phase) {   // phase: 'bloom' 只画宽辉光 / 'body' 只画字和紧光晕 / 不给 = 全部
+  const W = mask.width, H = mask.height;
+  const fill = document.createElement('canvas'); fill.width = W; fill.height = H;
+  const f = fill.getContext('2d');
+  // 1) 字面渐变（只染在形状上）
+  f.drawImage(mask, 0, 0);
+  f.globalCompositeOperation = 'source-atop';
+  f.fillStyle = P.mid; f.fillRect(0, 0, W, H);
+  // 每条渐变铺满它那一整段（到相邻两行的中点），带之外由渐变自动延续首/尾色。
+  // 以前只铺 [a,b]，带外是一块平的 mid 色：叠字时后排字底被截短的那截露成一条亮横线（用户 2026-11-28 截图）
+  const bs = bands || [[0, H]];
+  bs.forEach(([a, b], i) => {
+    const g = f.createLinearGradient(0, a, 0, b);
+    (P.stops || [[0, P.top], [.5, P.mid], [1, P.bot]]).forEach(([t, c]) => g.addColorStop(t, c));
+    const y0 = i === 0 ? 0 : (bs[i - 1][1] + a) / 2, y1 = i === bs.length - 1 ? H : (b + bs[i + 1][0]) / 2;
+    f.fillStyle = g; f.fillRect(0, y0, W, y1 - y0);
+  });
+  // 4) 笔画中心高光：形状自身向内收 1px（用 destination-in 叠两次错位）后提亮
+  const core = document.createElement('canvas'); core.width = W; core.height = H;
+  const k = core.getContext('2d');
+  k.drawImage(mask, 0, 0);
+  k.globalCompositeOperation = 'destination-in';
+  [[1,0],[-1,0],[0,1],[0,-1]].forEach(([dx,dy]) => k.drawImage(mask, dx, dy));
+  k.globalCompositeOperation = 'source-in';
+  k.fillStyle = 'rgba(' + P.core + ',' + (P.coreA == null ? 0.08 : P.coreA) + ')'; k.fillRect(0, 0, W, H);
+
+  const OFF = 10000;
+  dst.save();
+  // 3) 宽辉光（lighter，染亮背景）
+  dst.shadowOffsetX = OFF; dst.shadowOffsetY = 0;
+  // phase: undefined = 全部；叠字时分三遍画（所有排的 bloom → 所有排的 halo → 从后往前的 body），
+  // 这样前排的光晕只落在背景上，不会糊到后排的字面上（用户 2026-11-28 截图指出后排字被糊）
+  const gs = P.glowSize == null ? 1 : P.glowSize;
+  if (!phase || phase === 'bloom') {
+    dst.globalCompositeOperation = 'lighter';
+    const h = bands ? Math.max(...bands.map(([a, b]) => b - a)) : H;
+    dst.shadowColor = 'rgba(' + P.bloom + ',' + (0.55 * amt) + ')'; dst.shadowBlur = h * 0.45 * gs;
+    dst.drawImage(mask, x - OFF, y);
+    dst.shadowColor = 'rgba(' + P.bloom + ',' + (0.35 * amt) + ')'; dst.shadowBlur = h * 0.9 * gs;
+    dst.drawImage(mask, x - OFF, y);
+  }
+  // 2) 紧光晕（normal，压住背景，偏深偏橙）
+  dst.globalCompositeOperation = 'source-over';
+  if (!phase || phase === 'halo') {
+    dst.shadowColor = 'rgba(' + P.halo + ',' + Math.min(1, 0.85 * amt) + ')'; dst.shadowBlur = 3 * gs;
+    dst.drawImage(mask, x - OFF, y);
+    dst.shadowColor = 'rgba(' + P.halo + ',' + Math.min(1, 0.6 * amt) + ')'; dst.shadowBlur = 6 * gs;
+    dst.drawImage(mask, x - OFF, y);
+  }
+  // 叠字的暗缝：只贴着字边很窄的一圈深色，前排字盖到后排字上时中间留一道细缝
+  if ((!phase || phase === 'body') && P.seam) { dst.shadowColor = 'rgba(' + (P.seamRGB || '40,14,0') + ',' + P.seam + ')'; dst.shadowBlur = 1.5; dst.drawImage(mask, x - OFF, y); }
+  dst.restore();
+  if (phase === 'bloom' || phase === 'halo') return;
+  dst.drawImage(fill, x, y);
+  dst.save(); dst.globalCompositeOperation = 'lighter'; dst.drawImage(core, x, y); dst.restore();
+}
+
+function textMask(lines, font, size, lh) {
+  const c = document.createElement('canvas'), g = c.getContext('2d');
+  g.font = `${size}px ${font}`;
+  const w = Math.ceil(Math.max(...lines.map(s => g.measureText(s).width))) + 8;
+  c.width = w; c.height = lines.length * lh + 8;
+  g.font = `${size}px ${font}`; g.fillStyle = '#fff'; g.textBaseline = 'alphabetic';
+  const bands = [];
+  lines.forEach((s, i) => {
+    const base = 4 + i * lh + size * 0.86;
+    g.fillText(s, 4, base);
+    bands.push([base - size * 0.72, base]);   // 大写字高 ≈ 0.72em
+  });
+  return { c, bands };
+}
+function ringsMask(R) {
+  const c = document.createElement('canvas'); c.width = c.height = R * 2 + 8;
+  const g = c.getContext('2d'); g.strokeStyle = '#fff';
+  [R, R * .78, R * .56].forEach((r, i) => { g.lineWidth = 4 - i * .5; g.beginPath(); g.arc(R + 4, R + 4, r, Math.PI * 1.05, Math.PI * 1.95); g.stroke(); });
+  return c;
+}
+function netMask() {   // 金色网络图（参考图 8）：圆 + 连线 + 人像剪影
+  const c = document.createElement('canvas'); c.width = 170; c.height = 110;
+  const g = c.getContext('2d'); g.strokeStyle = g.fillStyle = '#fff'; g.lineWidth = 2;
+  const N = [[25,30,14],[85,22,11],[140,45,14],[60,80,12],[120,88,10]];
+  [[0,1],[1,2],[0,3],[3,4],[2,4],[1,3]].forEach(([a,b]) => { g.beginPath(); g.moveTo(N[a][0],N[a][1]); g.lineTo(N[b][0],N[b][1]); g.stroke(); });
+  N.forEach(([x,y,r]) => {
+    g.save(); g.globalCompositeOperation = 'destination-out'; g.beginPath(); g.arc(x,y,r,0,7); g.fill(); g.restore();
+    g.beginPath(); g.arc(x,y,r,0,7); g.stroke();
+    g.beginPath(); g.arc(x, y - r*.25, r*.3, 0, 7); g.fill();
+    g.beginPath(); g.ellipse(x, y + r*.5, r*.55, r*.35, 0, Math.PI, 0); g.fill();
+  });
+  return c;
+}
+function skullMask() {  // 像素骷髅（参考图 4 的形）
+  const P = ['..XXXXX..','.XXXXXXX.','XXXXXXXXX','XX..X..XX','XX..X..XX','XXXX.XXXX','.XXXXXXX.','..X.X.X..','X.......X','.XX...XX.','...XXX...','.XX...XX.','X.......X'];
+  const s = 5, c = document.createElement('canvas'); c.width = 9*s; c.height = P.length*s;
+  const g = c.getContext('2d'); g.fillStyle = '#fff';
+  P.forEach((r, y) => [...r].forEach((ch, x) => ch === 'X' && g.fillRect(x*s, y*s, s, s)));
+  return c;
+}
+
+let upload = null;
+function bgPhoto(g, W, H) {
+  g.fillStyle = '#060404'; g.fillRect(0, 0, W, H);
+  // 模拟参考图里的暗照片底：几块低亮度的人形/斑块 + 噪点
+  const rnd = (i) => (Math.sin(i * 91.7) * 43758.5) % 1;
+  for (let i = 0; i < 40; i++) { g.fillStyle = `rgba(${60+40*Math.abs(rnd(i))},${45+30*Math.abs(rnd(i+3))},${40},${.25})`;
+    g.beginPath(); g.ellipse(Math.abs(rnd(i+1))*W, Math.abs(rnd(i+2))*H, 20+30*Math.abs(rnd(i+4)), 30+40*Math.abs(rnd(i+5)), 0, 0, 7); g.fill(); }
+}
+function render() {
+  const P = getP(), amt = +document.getElementById('amt').value;
+  const out = document.getElementById('out'), g = out.getContext('2d');
+  if (bg.value === 'black') { g.fillStyle = '#000'; g.fillRect(0, 0, out.width, out.height); } else bgPhoto(g, out.width, out.height);
+  const red = preset.value === 'red';
+  const t = red ? textMask(['СВЕРХ', 'ЧЕЛОВЕК'], '"Arial Black", Impact, sans-serif', 30, 27)
+                : textMask(['EVERY DAY', 'IS NIGHT'], '"Arial Black", Impact, sans-serif', 30, 27);
+  neonX(g, t.c, 12, 12, P, amt, t.bands);
+  const z = textMask(['超人之神 炫目之光'], '"Microsoft YaHei", sans-serif', 26, 30);
+  neonX(g, z.c, 12, 90, P, amt, z.bands.map(([a, b]) => [a - 4, b + 4]));
+  neonX(g, ringsMask(46), 270, 20, P, amt);
+  if (red) neonX(g, skullMask(), 400, 40, P, amt); else neonX(g, netMask(), 370, 10, P, amt);
+  if (upload) { const c = document.createElement('canvas'); const s = Math.min(1, 90 / upload.height); c.width = upload.width*s; c.height = upload.height*s; c.getContext('2d').drawImage(upload, 0, 0, c.width, c.height); neonX(g, c, 280, 130, P, amt); }
+  const zc = document.getElementById('zoom').getContext('2d'); zc.imageSmoothingEnabled = false;
+  zc.drawImage(out, 0, 0, 1120, 460);
+  document.getElementById('refs').innerHTML = (REFS[preset.value] || []).map(n => `<img src="glowref/${n}.png">`).join('');
+}
+/* 叠字：量自参考图 12（work/glow_stack 量测，见 CLAUDE.md）。
+   最前排 = 正常字面（暖白 → 柠檬 / 粉白 → 桃红）；往后每一排的字面在底部「烧」成更深更饱和的颜色，
+   越靠后越深（金：中排底 208,139,55，后排底 189,108,38）。从后往前画，前排的暗缝 + 光晕压住后排底边。 */
+const STACK = {
+  gold: [
+    [[0, '#fbf1db'], [.5, '#fceea4'], [1, '#fce964']],                       // 最前排
+    [[0, '#faefdb'], [.3, '#f7e6b2'], [.5, '#f1d28a'], [.7, '#e3b15c'], [1, '#d08b37']],   // 后 1 排
+    [[0, '#f6e6bf'], [.27, '#f1d59c'], [.45, '#eac178'], [.64, '#dfa957'], [.82, '#d08b3c'], [1, '#bd6c26']]  // 后 2 排
+  ],
+  cyan: [
+    [[0, '#f6ffff'], [.5, '#e2fcfd'], [1, '#b4f3f8']],
+    [[0, '#f2feff'], [.3, '#cdf7fa'], [.5, '#97ecf3'], [.7, '#58d9e6'], [1, '#2bbfd0']],
+    [[0, '#e9fcfe'], [.27, '#b6f1f6'], [.45, '#80e4ee'], [.64, '#4cd0df'], [.82, '#26b2c5'], [1, '#13929f']]
+  ],
+  red: [
+    [[0, '#f8dee2'], [.5, '#fa96a8'], [1, '#fe6880']],
+    [[0, '#f9e0e4'], [.3, '#f6b9c4'], [.5, '#f0899c'], [.7, '#e15a76'], [1, '#c83a5a']],
+    [[0, '#f4d6dc'], [.27, '#f0aebb'], [.45, '#e88094'], [.64, '#d85672'], [.82, '#c23a58'], [1, '#a82844']]
+  ]
+};
+const mix = (a, b, t) => '#' + [0, 2, 4].map(i => Math.round(parseInt(a.substr(1 + i, 2), 16) * (1 - t) + parseInt(b.substr(1 + i, 2), 16) * t).toString(16).padStart(2, '0')).join('');
+// burn = 0 → 后排也用最前排的颜色；1 = 参考图；>1 更深（按「最前排 → 该排」的差值外推，只取底部几档）
+function stackStops(name, depth, burn) { return stackStopsArr(getStack(name), depth, burn); }
+function stackStopsArr(S, depth, burn) {
+  if (depth === 0) return S[0];
+  const deep = S[Math.min(depth, 2)], front = S[0];
+  const colAt = (st, t) => { for (let i = 1; i < st.length; i++) if (t <= st[i][0]) { const [t0, c0] = st[i - 1], [t1, c1] = st[i]; return mix(c0, c1, (t - t0) / (t1 - t0)); } return st[st.length - 1][1]; };
+  return deep.map(([t, c]) => { const f = colAt(front, t); return [t, extrap(f, c, burn)]; });
+}
+function extrap(f, c, k) { return '#' + [0, 2, 4].map(i => { const a = parseInt(f.substr(1 + i, 2), 16), b = parseInt(c.substr(1 + i, 2), 16); return Math.max(0, Math.min(255, Math.round(a + (b - a) * k))).toString(16).padStart(2, '0'); }).join(''); }
+
+function renderStack(cv, withBg = true) {
+  const $ = id => document.getElementById(id);
+  const name = preset.value, amt = +$('amt').value, ov = +$('ov').value, burn = +$('burn').value, al = $('al').value;
+  cv = cv || $('stack'); const g = cv.getContext('2d'); g.clearRect(0, 0, cv.width, cv.height);
+  if (!withBg) {} else if (bg.value === 'black') { g.fillStyle = '#000'; g.fillRect(0, 0, cv.width, cv.height); } else bgPhoto(g, cv.width, cv.height);
+  const font = '"Arial Black", Impact, sans-serif';
+  const rows = [['s1', 'z1'], ['s2', 'z2'], ['s3', 'z3']].map(([a, b]) => ({ t: $(a).value.trim(), z: +$(b).value })).filter(r => r.t);
+  const n = rows.length, cx = cv.width / 2, CAP = 0.716;
+  // 先排位置：每排的大写字高 = 0.716em；下一排的字顶压进上一排字底 ov × 下一排字高
+  // 导出用的透明画布上方多留位置，免得外光被切
+  let y = withBg ? 14 : 80; const placed = rows.map((r, i) => {
+    const m = textMask([r.t], font, r.z, r.z * 1.1);
+    const capTop = m.bands[0][0], cap = r.z * CAP;
+    if (i > 0) y -= ov * cap;
+    const p = { m, depth: n - 1 - i, top: y - capTop };
+    y += cap; return p;
+  });
+  // 后排的渐变终点 = 被下一排盖住的地方（参考图里最深的颜色正好露在暗缝上面）
+  placed.forEach((p, i) => { if (i < n - 1) { const nx = rows[i + 1].z * CAP; p.m.bands = p.m.bands.map(([a, b]) => [a, b - ov * nx]); } });
+  const wMax = Math.max(...placed.map(p => p.m.c.width));
+  const span = !n ? null : [placed[0].top + placed[0].m.bands[0][0], placed[n - 1].top + placed[n - 1].m.bands[0][1]];   // 渐变荧光：整块叠字一条渐变
+  // 从后往前画（第 1 行最先）
+  // 先画所有宽辉光，再从后往前画字身：前排的辉光不能叠亮后排的字（否则后排底部的「烧暗」就没了）
+  ['bloom', 'halo', 'body'].forEach(phase => placed.forEach(p => {
+    const x = al === 'center' ? cx - p.m.c.width / 2 : al === 'left' ? cx - wMax / 2 : cx + wMax / 2 - p.m.c.width;
+    const P = Object.assign({}, getP(), { stops: stackStops(name, p.depth, burn), seam: 0.9, coreA: 0, glowSize: +$('gsz').value, depth: p.depth, burn, gradRange: span });
+    neonX(g, p.m.c, Math.round(x), Math.round(p.top), P, amt, p.m.bands, phase);
+  }));
+  if (cv === $('stack')) { const z = $('stackZ').getContext('2d'); z.imageSmoothingEnabled = false; z.drawImage(cv, 0, 0, 840, 400); }
+}
+/* === 按像素导出 ===
+   每个元素先在透明画布上按实验台里的正常尺寸画好（这样光晕比例和预览一致），
+   裁掉透明边，再等比缩进 N×N 正方形居中。缩小用逐级减半，避免一次缩太多发糊/锯齿。 */
+const EX_SIZES = [55, 60, 70, 80, 90, 100, 120];   // 用户 2026-11-28：50 及以下不要，加 70/80/90；后来又加 100/120
+function itemCanvas(kind) {
+  const P = getP(), amt = +document.getElementById('amt').value, red = preset.value === 'red';
+  const pad = 60, wrap = (mask, draw) => {
+    const c = document.createElement('canvas'); c.width = mask.width + pad * 2; c.height = mask.height + pad * 2;
+    draw(c.getContext('2d')); return c;
+  };
+  if (kind === 'stack') { const c = document.createElement('canvas'); c.width = 600; c.height = 300; renderStack(c, false); return c; }
+  if (kind === 'text') { const t = red ? textMask(['СВЕРХ', 'ЧЕЛОВЕК'], '"Arial Black", Impact, sans-serif', 30, 27) : textMask(['EVERY DAY', 'IS NIGHT'], '"Arial Black", Impact, sans-serif', 30, 27);
+    return wrap(t.c, g => neonX(g, t.c, pad, pad, P, amt, t.bands)); }
+  if (kind === 'zh') { const z = textMask(['超人之神 炫目之光'], '"Microsoft YaHei", sans-serif', 26, 30);
+    return wrap(z.c, g => neonX(g, z.c, pad, pad, P, amt, z.bands.map(([a, b]) => [a - 4, b + 4]))); }
+  let m;
+  if (kind === 'rings') m = ringsMask(46);
+  else if (kind === 'icon') m = red ? skullMask() : netMask();
+  else if (kind === 'upload') { if (!upload) return null; m = document.createElement('canvas'); const s = Math.min(1, 200 / Math.max(upload.width, upload.height)); m.width = Math.round(upload.width * s); m.height = Math.round(upload.height * s); m.getContext('2d').drawImage(upload, 0, 0, m.width, m.height); }
+  return wrap(m, g => neonX(g, m, pad, pad, P, amt));
+}
+// 透明边裁切：含外光时按 alpha>6 算外框；不含时按亮度较高的字身算（光晕会被切掉一部分）
+function trimBox(c, withGlow) {
+  const d = c.getContext('2d').getImageData(0, 0, c.width, c.height).data; let x0 = c.width, y0 = c.height, x1 = -1, y1 = -1;
+  for (let y = 0; y < c.height; y++) for (let x = 0; x < c.width; x++) {
+    // 外光阈值 40：>6 会把极淡的外辉光也算进去，图标在 40px 里只剩一半大
+    const i = (y * c.width + x) * 4, on = withGlow ? d[i + 3] > 40 : (d[i + 3] > 200 && d[i] + d[i + 1] + d[i + 2] > 450);
+    if (on) { if (x < x0) x0 = x; if (x > x1) x1 = x; if (y < y0) y0 = y; if (y > y1) y1 = y; }
+  }
+  return x1 < 0 ? null : [x0, y0, x1 - x0 + 1, y1 - y0 + 1];
+}
+/* 裁切框外面还有一圈很淡的外发光（透明度 ≤ 框的阈值），裁切时被一刀切断，导出图上就多出一个长方形的发光边界
+   （用户 2026-11-28 反馈）。这里先量出「框外最亮的那点」的透明度 T，把整张图的透明度按 T→T+60 平滑收到 0：
+   框外全部归零，框内的发光顺着字形自然淡出，不再有直边。字身和紧光晕（透明度远高于 T）不受影响。 */
+function cleanEdge(src, box) {
+  const W = src.width, H = src.height, [bx, by, bw, bh] = box;
+  const img = src.getContext('2d').getImageData(0, 0, W, H), d = img.data;
+  let T = 0;
+  for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) {
+    if (x >= bx && x < bx + bw && y >= by && y < by + bh) continue;
+    const a = d[(y * W + x) * 4 + 3]; if (a > T) T = a;
+  }
+  if (T === 0 || T >= 250) return src;                // 不含外光模式下框可能切到字身，那种不动
+  const R = Math.min(60, 255 - T);
+  for (let i = 3; i < d.length; i += 4) { const t = Math.min(1, Math.max(0, (d[i] - T) / R)); d[i] = Math.round(d[i] * t * t * (3 - 2 * t)); }
+  const c = document.createElement('canvas'); c.width = W; c.height = H; c.getContext('2d').putImageData(img, 0, 0); return c;
+}
+function fitSquare(src, box, N, padPx, black) {
+  let [sx, sy, sw, sh] = box, cur = document.createElement('canvas');
+  cur.width = sw; cur.height = sh; cur.getContext('2d').drawImage(src, sx, sy, sw, sh, 0, 0, sw, sh);
+  const inner = Math.max(1, N - padPx * 2), k = Math.min(inner / sw, inner / sh);
+  const tw = Math.max(1, Math.round(sw * k)), th = Math.max(1, Math.round(sh * k));
+  while (cur.width / 2 > tw && cur.height / 2 > th) {          // 逐级减半
+    const n = document.createElement('canvas'); n.width = Math.ceil(cur.width / 2); n.height = Math.ceil(cur.height / 2);
+    const g = n.getContext('2d'); g.imageSmoothingQuality = 'high'; g.drawImage(cur, 0, 0, n.width, n.height); cur = n;
+  }
+  const out = document.createElement('canvas'); out.width = out.height = N;
+  const g = out.getContext('2d');
+  if (black) { g.fillStyle = '#000'; g.fillRect(0, 0, N, N); }
+  g.imageSmoothingQuality = 'high'; g.drawImage(cur, 0, 0, cur.width, cur.height, Math.round((N - tw) / 2), Math.round((N - th) / 2), tw, th);
+  return out;
+}
+let exUrls = [];
+function runExport() {
+  const $ = id => document.getElementById(id), box = $('exOut');
+  exUrls.forEach(u => URL.revokeObjectURL(u)); exUrls = []; box.innerHTML = '';
+  const kind = $('exItem').value, src = itemCanvas(kind);
+  if (!src) { $('exNote').textContent = '还没上传图标：先在最上面「上传白色/任意 PNG 图标」选一张。'; return; }
+  const bb0 = trimBox(src, $('exGlow').checked); if (!bb0) return;
+  const cl = cleanEdge(src, bb0), bb = bb0;
+  const sizes = EX_SIZES.slice(); const cu = +$('exCustom').value; if (cu >= 8) sizes.push(cu);
+  const padPx = Math.max(0, +$('exPad').value || 0), black = $('exBg').value === 'black';
+  const name = `neon_${preset.value}_${kind}`;
+  sizes.forEach(N => {
+    const c = fitSquare(cl, bb, N, padPx, black);
+    const cell = document.createElement('div'); cell.style.textAlign = 'center';
+    cell.innerHTML = `<div style="font-size:12px;color:#aaa;margin-bottom:4px">${N}×${N}</div>`;
+    c.toBlob(b => {
+      const url = URL.createObjectURL(b); exUrls.push(url);
+      // 真正的 <img>（blob 地址）：手机上长按就有「保存图片」；下面的放大图只给眼睛看
+      const im = new Image(); im.src = url; im.width = N; im.height = N; im.alt = `${name}_${N}.png`;
+      im.style.cssText = 'image-rendering:auto;background:repeating-conic-gradient(#444 0 25%,#2a2a2a 0 50%) 0 0/8px 8px;display:block;margin:0 auto';
+      const big = new Image(); big.src = url; big.width = big.height = 120; big.style.cssText = 'image-rendering:pixelated;display:block;margin:6px auto 0;background:repeating-conic-gradient(#444 0 25%,#2a2a2a 0 50%) 0 0/12px 12px';
+      const a = document.createElement('a'); a.href = url; a.download = `${name}_${N}x${N}.png`; a.textContent = '下载';
+      a.style.cssText = 'display:inline-block;margin-top:6px;font-size:12px;color:#9cf';
+      cell.append(im, big, a);
+    }, 'image/png');
+    box.appendChild(cell);
+  });
+  $('exNote').textContent = `原图裁切后 ${bb[2]}×${bb[3]} px，等比缩进正方形、居中${black ? '、黑底' : '、透明底'}。手机：长按上面小图（实际像素那张）→ 保存图片；电脑：点「下载」。放大图只用来看清细节。`;
+}
+['exItem', 'exBg', 'exPad', 'exCustom', 'exGlow'].forEach(id => document.getElementById(id).oninput = runExport);
+const render0 = render;
+render = function () { render0(); renderStack(); if (window.runExport) runExport(); };
+['s1','z1','s2','z2','s3','z3','ov','burn','al','gsz'].forEach(id => document.getElementById(id).oninput = render);
+['preset','amt','bg','neonSat','neonCol','g1','g2','g3','g3on','gradDir'].forEach(id => document.getElementById(id).oninput = render);
+// 单色 / 渐变的控件只在对应预设下显示；渐变配色下拉 = GRAD_PRESETS，选了就把颜色填进三个取色器（还能再手改）
+(() => {
+  const sel = document.getElementById('gradPre');
+  sel.innerHTML = GRAD_PRESETS.map(([nm, cs], i) => `<option value="${i}">${nm}（${cs.join(' → ')}）</option>`).join('') + '<option value="-1">自定义</option>';
+  const apply = () => { const i = +sel.value; if (i < 0) return; const cs = GRAD_PRESETS[i][1]; document.getElementById('g1').value = cs[0]; document.getElementById('g2').value = cs[1];
+    document.getElementById('g3on').checked = cs.length > 2; document.getElementById('g3').value = cs[2] || cs[1]; };
+  sel.oninput = () => { apply(); render(); };
+  ['g1', 'g2', 'g3', 'g3on'].forEach(id => document.getElementById(id).addEventListener('input', () => { sel.value = '-1'; }));
+  apply();
+  const vis = () => { document.getElementById('monoBox').style.display = preset.value === 'mono' ? '' : 'none'; document.getElementById('gradBox').style.display = preset.value === 'grad' ? '' : 'none'; document.getElementById('satBox').style.display = /mono|grad/.test(preset.value) ? '' : 'none'; };
+  preset.addEventListener('input', vis); vis();
+})();
+/* 上传：没有透明通道的图（JPG、白底/黑底 PNG）按四个角的平均色把底抠透明（软过渡），否则整张会变成一块发光方块。
+   上传后导出区自动切到「上传的图标」并滚过去 —— 以前要自己去下拉框里找，用户以为只能预览不能导出（2026-11-28 反馈）。 */
+let upRaw = null;
+function prepUpload(im) {
+  const c = document.createElement('canvas'); c.width = im.naturalWidth || im.width; c.height = im.naturalHeight || im.height;
+  const g = c.getContext('2d'); g.drawImage(im, 0, 0);
+  if (!document.getElementById('upKey').checked) return c;
+  const d = g.getImageData(0, 0, c.width, c.height), p = d.data, W = c.width, H = c.height;
+  let transp = 0; for (let i = 3; i < p.length; i += 4 * 7) if (p[i] < 250) transp++;
+  if (transp > p.length / 4 / 7 * 0.02) return c;               // 本来就有透明底
+  const k = Math.max(2, Math.round(Math.min(W, H) * 0.03)), cs = [];
+  [[0, 0], [W - k, 0], [0, H - k], [W - k, H - k]].forEach(([x0, y0]) => { for (let y = y0; y < y0 + k; y++) for (let x = x0; x < x0 + k; x++) { const i = (y * W + x) * 4; cs.push([p[i], p[i + 1], p[i + 2]]); } });
+  const bgc = [0, 1, 2].map(j => cs.reduce((s, v) => s + v[j], 0) / cs.length);
+  for (let i = 0; i < p.length; i += 4) {
+    const dd = Math.hypot(p[i] - bgc[0], p[i + 1] - bgc[1], p[i + 2] - bgc[2]);
+    p[i + 3] = Math.round(p[i + 3] * Math.min(1, Math.max(0, (dd - 30) / 40)));   // 差 <30 全透明，30–70 渐变
+  }
+  g.putImageData(d, 0, 0); return c;
+}
+function goExportUpload() { const s = document.getElementById('exItem'); s.value = 'upload'; runExport(); document.getElementById('exOut').scrollIntoView({ behavior: 'smooth', block: 'center' }); }
+document.getElementById('up').onchange = e => { const f = e.target.files[0]; if (!f) return; const im = new Image(); im.onload = () => { upRaw = im; upload = prepUpload(im); document.getElementById('upGo').style.display = ''; render(); goExportUpload(); }; im.src = URL.createObjectURL(f); };
+document.getElementById('upKey').onchange = () => { if (upRaw) { upload = prepUpload(upRaw); render(); } };
+document.getElementById('upGo').onclick = goExportUpload;
+document.fonts.ready.then(render); render();
+
+/* ===================== 艺术字：金属花体字（economic_boom.psd 的 Group 3 图层样式复原） =====================
+   在 64k×64k 的浮点画布上按 PS 顺序算：图案叠加 → 渐变叠加 → 斜面浮雕 → 外发光 + 投影（字下）→ 打光（两团叠加光）。
+   参数来自 psd-look/boom/rm_render.py（与 PSD 成品逐像素拟合）。 */
+const ART = {
+  box: [-1.911, 31.0, 62.089, 64.0],            // 智能对象在 64 画布上的位置（图案原点 = 左上角）
+  patScale: 0.7045, patDx: 4.027, patDy: -16.444,
+  gradOp: 0.748, gradAngle: 101, gradScale: 0.93, gradOfs: [0.1222, -0.0766],
+  bevel: 0.787, bevelDepth: 0.905, hlK: 1.195,
+  glowOp: 0.92, glowSize: 4, shOp: 0.75, shSize: 3, shSpread: 0.35,
+  bg: [0, 10, 13],
+  lights: [{ c: [247, 218, 90], x: 40.3, y: 40.5, sx: 10.8, sy: 9.7, op: 0.60 },
+           { c: [222, 143, 33], x: 40.9, y: 31.0, sx: 12.6, sy: 10.4, op: 0.30 }],
+};
+const artImgs = {}; let artPat = null, artReady = 0;
+['rm_glyph', 'metal_pattern', 'ref_boom'].forEach(n => { const im = new Image(); im.onload = () => { artImgs[n] = im; if (++artReady === 3) artInit(); }; im.src = `art/${n}.png`; });
+function artInit() {
+  const p = artImgs.metal_pattern, c = document.createElement('canvas'); c.width = p.width; c.height = p.height;
+  const g = c.getContext('2d'); g.drawImage(p, 0, 0); const d = g.getImageData(0, 0, c.width, c.height).data;
+  artPat = { w: c.width, h: c.height, v: new Float32Array(c.width * c.height) };
+  for (let i = 0; i < artPat.v.length; i++) artPat.v[i] = d[i * 4] / 255;
+  const r = document.getElementById('artRef').getContext('2d'); r.drawImage(artImgs.ref_boom, 0, 0);
+  artRun();
+}
+function gblur(a, W, H, s) {                    // 高斯模糊（可分离）
+  if (s < 0.05) return a.slice();
+  const R = Math.ceil(s * 3), k = []; let sum = 0;
+  for (let i = -R; i <= R; i++) { const v = Math.exp(-i * i / (2 * s * s)); k.push(v); sum += v; }
+  for (let i = 0; i < k.length; i++) k[i] /= sum;
+  const t = new Float32Array(W * H), o = new Float32Array(W * H);
+  for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) { let v = 0; for (let i = -R; i <= R; i++) { const xx = Math.min(W - 1, Math.max(0, x + i)); v += a[y * W + xx] * k[i + R]; } t[y * W + x] = v; }
+  for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) { let v = 0; for (let i = -R; i <= R; i++) { const yy = Math.min(H - 1, Math.max(0, y + i)); v += t[yy * W + x] * k[i + R]; } o[y * W + x] = v; }
+  return o;
+}
+function maxf(a, W, H, n) {                      // n×n 最大值（灰度膨胀）
+  if (n <= 1) return a.slice();
+  const r = n >> 1, t = new Float32Array(W * H), o = new Float32Array(W * H);
+  for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) { let m = 0; for (let i = -r; i <= r; i++) { const xx = x + i; if (xx >= 0 && xx < W) m = Math.max(m, a[y * W + xx]); } t[y * W + x] = m; }
+  for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) { let m = 0; for (let i = -r; i <= r; i++) { const yy = y + i; if (yy >= 0 && yy < H) m = Math.max(m, t[yy * W + x]); } o[y * W + x] = m; }
+  return o;
+}
+const SCRIPT_CAP = { B: 0x212C, E: 0x2130, F: 0x2131, H: 0x210B, I: 0x2110, L: 0x2112, M: 0x2133, R: 0x211B };
+const SCRIPT_LOW = { e: 0x212F, g: 0x210A, o: 0x2134 };
+function toScript(s) {
+  return [...s].map(ch => {
+    if (SCRIPT_CAP[ch]) return String.fromCodePoint(SCRIPT_CAP[ch]);
+    if (SCRIPT_LOW[ch]) return String.fromCodePoint(SCRIPT_LOW[ch]);
+    if (ch >= 'A' && ch <= 'Z') return String.fromCodePoint(0x1D49C + ch.charCodeAt(0) - 65);
+    if (ch >= 'a' && ch <= 'z') return String.fromCodePoint(0x1D4B6 + ch.charCodeAt(0) - 97);
+    return ch;
+  }).join('');
+}
+// 字形 alpha（W×W 浮点）：原版 = PSD 里那张 ℛℳ；自定义 = Cambria Math 花体，按原版墨迹外框等比放进去
+function artGlyph(k) {
+  const W = 64 * k, c = document.createElement('canvas'); c.width = c.height = W; const g = c.getContext('2d');
+  const [x0, y0, x1, y1] = ART.box.map(v => v * k);
+  g.imageSmoothingQuality = 'high';
+  if (document.getElementById('artSrc').value === 'orig') g.drawImage(artImgs.rm_glyph, x0, y0, x1 - x0, y1 - y0);
+  else {
+    const txt = toScript(document.getElementById('artText').value || 'RM');
+    const t = document.createElement('canvas'); t.width = 2400; t.height = 600; const tg = t.getContext('2d');
+    tg.font = '300px "Cambria Math", "STIX Two Math", "Latin Modern Math", serif'; tg.textBaseline = 'middle'; tg.fillText(txt, 100, 300);
+    const d = tg.getImageData(0, 0, t.width, t.height).data; let a = t.width, b = t.height, cc = -1, dd = -1;
+    for (let y = 0; y < t.height; y++) for (let x = 0; x < t.width; x++) if (d[(y * t.width + x) * 4 + 3] > 60) { if (x < a) a = x; if (x > cc) cc = x; if (y < b) b = y; if (y > dd) dd = y; }
+    if (cc >= 0) {
+      const iw = cc - a + 1, ih = dd - b + 1;
+      // 原版墨迹外框（64 画布）：x 5.9–58.3，y 37–59
+      const fx0 = 5.9 * k, fx1 = 58.3 * k, fy0 = 37 * k, fy1 = 59 * k;
+      const s = Math.min((fx1 - fx0) / iw, (fy1 - fy0) / ih), w = iw * s, h = ih * s;
+      g.drawImage(t, a, b, iw, ih, (fx0 + fx1 - w) / 2, (fy0 + fy1 - h) / 2, w, h);
+    }
+  }
+  const d = g.getImageData(0, 0, W, W).data, A = new Float32Array(W * W);
+  for (let i = 0; i < A.length; i++) A[i] = d[i * 4 + 3] / 255;
+  return A;
+}
+// 返回 canvas（64k 见方）。bg: 'psd' 原底色 / 'black' / 'trans'
+function artRender(k, lit, bg) {
+  const W = 64 * k, H = W, N = W * H, A = artGlyph(k), P = ART;
+  const [bx0, by0] = [P.box[0] * k, P.box[1] * k];
+  // 1 图案叠加
+  const ps = P.patScale * k, pw = artPat.w, ph = artPat.h, pv = artPat.v;
+  const col = new Float32Array(N);
+  let gx0 = W, gx1 = -1, gy0 = H, gy1 = -1;
+  for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) {
+    const i = y * W + x;
+    if (A[i] > .05) { if (x < gx0) gx0 = x; if (x > gx1) gx1 = x; if (y < gy0) gy0 = y; if (y > gy1) gy1 = y; }
+    let u = ((x + .5 - bx0) / ps + P.patDx) - .5, v = ((y + .5 - by0) / ps + P.patDy) - .5;
+    u = ((u % pw) + pw) % pw; v = ((v % ph) + ph) % ph;
+    const u0 = Math.floor(u), v0 = Math.floor(v), fu = u - u0, fv = v - v0, u1 = (u0 + 1) % pw, v1 = (v0 + 1) % ph;
+    col[i] = (pv[v0 * pw + u0] * (1 - fu) + pv[v0 * pw + u1] * fu) * (1 - fv) + (pv[v1 * pw + u0] * (1 - fu) + pv[v1 * pw + u1] * fu) * fv;
+  }
+  if (gx1 < 0) { gx0 = gy0 = 0; gx1 = gy1 = 1; }
+  // 2 渐变叠加（黑→透明，正片叠底）
+  const bw = gx1 + 1 - gx0, bh = gy1 + 1 - gy0, th = P.gradAngle * Math.PI / 180, dx = Math.cos(th), dy = -Math.sin(th);
+  const L = (Math.abs(bw * dx) + Math.abs(bh * dy)) * P.gradScale, cx = (gx0 + gx1 + 1) / 2 + P.gradOfs[0] * bw, cy = (gy0 + gy1 + 1) / 2 + P.gradOfs[1] * bh;
+  for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) {
+    const t = ((x + .5 - cx) * dx + (y + .5 - cy) * dy) / L + .5;
+    col[y * W + x] *= 1 - P.gradOp * (1 - Math.min(1, Math.max(0, t)));
+  }
+  // 3 斜面浮雕
+  const hm = gblur(A, W, H, P.bevel * k), dep = P.bevelDepth * P.bevel * k * 2;
+  const ang = 120 * Math.PI / 180, alt = 30 * Math.PI / 180;
+  const Lx = Math.cos(alt) * Math.cos(ang), Ly = -Math.cos(alt) * Math.sin(ang), Lz = Math.sin(alt);
+  for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) {
+    const i = y * W + x;
+    const gxv = x === 0 ? hm[i + 1] - hm[i] : x === W - 1 ? hm[i] - hm[i - 1] : (hm[i + 1] - hm[i - 1]) / 2;
+    const gyv = y === 0 ? hm[i + W] - hm[i] : y === H - 1 ? hm[i] - hm[i - W] : (hm[i + W] - hm[i - W]) / 2;
+    let nx = -gxv * dep, ny = -gyv * dep, nz = 1; const nl = Math.hypot(nx, ny, nz); nx /= nl; ny /= nl; nz /= nl;
+    const s = nx * Lx + ny * Ly + nz * Lz - Lz;
+    const hl = Math.min(1, Math.max(0, s / (1 - Lz))) * .78 * P.hlK, sd = Math.min(1, Math.max(0, -s / Lz)) * .73;
+    let c = col[i]; c = c + (Math.min(1, c + 1) - c) * hl; col[i] = c * (1 - sd);
+  }
+  // 4 外发光 + 投影（黑色，在字下面）
+  const glow = gblur(A, W, H, P.glowSize * k / 2), shSrc = maxf(A, W, H, Math.round(2 * P.shSize * P.shSpread * k) | 1);
+  const sh = gblur(shSrc, W, H, P.shSize * k * (1 - P.shSpread) / 2);
+  const out = document.createElement('canvas'); out.width = W; out.height = H;
+  const g = out.getContext('2d'), img = g.createImageData(W, H), o = img.data;
+  const lt = lit ? P.lights.map(l => ({ ...l, s: l.c.map(v => v / 255) })) : [];
+  const ov = (b, s) => b < .5 ? 2 * b * s : 1 - 2 * (1 - b) * (1 - s);
+  const prof = r => { const X = [0, 1, 1.5, 2, 2.5, 3], Y = [1, .99, .87, .49, .15, 0]; if (r >= 3) return 0; for (let j = 1; j < X.length; j++) if (r <= X[j]) return Y[j - 1] + (Y[j] - Y[j - 1]) * (r - X[j - 1]) / (X[j] - X[j - 1]); return 0; };
+  const BG = (bg === 'black' ? [0, 0, 0] : P.bg).map(v => v / 255);
+  for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) {
+    const i = y * W + x, a = A[i];
+    const gl = Math.min(1, glow[i]) * P.glowOp, s2 = Math.min(1, sh[i]) * P.shOp, under = 1 - (1 - gl) * (1 - s2);
+    let r, gg, b, al;
+    if (bg !== 'trans') {
+      const base = BG.map(v => v * (1 - under));
+      r = base[0] * (1 - a) + col[i] * a; gg = base[1] * (1 - a) + col[i] * a; b = base[2] * (1 - a) + col[i] * a; al = 1;
+    } else {
+      al = a + under * (1 - a); const f = al > 1e-6 ? a / al : 0; r = gg = b = col[i] * f;
+    }
+    if (lit) {
+      const clip = bg !== 'trans' ? Math.max(a, under) : al;
+      for (const l of lt) {
+        const rr = Math.hypot(((x + .5) / k - l.x) / l.sx, ((y + .5) / k - l.y) / l.sy), m = prof(rr) * l.op * clip;
+        if (m > 0) { r = r * (1 - m) + ov(r, l.s[0]) * m; gg = gg * (1 - m) + ov(gg, l.s[1]) * m; b = b * (1 - m) + ov(b, l.s[2]) * m; }
+      }
+    }
+    o[i * 4] = Math.round(Math.min(1, Math.max(0, r)) * 255); o[i * 4 + 1] = Math.round(Math.min(1, Math.max(0, gg)) * 255);
+    o[i * 4 + 2] = Math.round(Math.min(1, Math.max(0, b)) * 255); o[i * 4 + 3] = Math.round(al * 255);
+  }
+  g.putImageData(img, 0, 0);
+  return out;
+}
+const ART_SIZES = [30, 40, 50, 60, 70, 80];   // 用户 2026-11-28：30×30 到 80×80 每个都要
+let artUrls = [];
+function artRun() {
+  if (!artPat) return;
+  const $ = id => document.getElementById(id);
+  // 预览：1:1（k=1，原底色）+ 放大（k=4 画好后 2 倍显示）
+  [[true, 'artLit1', 'artLitZ'], [false, 'artDark1', 'artDarkZ']].forEach(([lit, c1, cz]) => {
+    $(c1).getContext('2d').drawImage(artRender(1, lit, 'psd'), 0, 0);
+    const big = artRender(4, lit, 'psd'), z = $(cz).getContext('2d');
+    z.imageSmoothingEnabled = false; z.drawImage(big, 0, 128, 256, 128, 0, 0, 512, 256);   // 字在 64 画布的 y 31–64
+  });
+  artUrls.forEach(u => URL.revokeObjectURL(u)); artUrls = [];
+  const bg = $('artBg').value, padPx = Math.max(0, +$('artPad').value || 0);
+  const sizes = ART_SIZES.slice(); const cu = +$('artCustom').value; if (cu >= 8) sizes.push(cu);
+  const tag = $('artSrc').value === 'orig' ? 'RM' : ($('artText').value || 'RM').replace(/[^\w]/g, '') || 'text';
+  [[true, 'artOutLit', 'lit'], [false, 'artOutDark', 'flat']].forEach(([lit, boxId, mode]) => {
+    const box = $(boxId); box.innerHTML = '';
+    const src = artRender(4, lit, 'trans');                   // 先按透明底算裁切框（字 + 暗边）
+    let bb = trimBox(src, $('artGlow').checked);
+    if (!$('artGlow').checked) {                               // 只按字身：字身 alpha 高
+      const d = src.getContext('2d').getImageData(0, 0, src.width, src.height).data; let x0 = 1e9, y0 = 1e9, x1 = -1, y1 = -1;
+      for (let y = 0; y < src.height; y++) for (let x = 0; x < src.width; x++) { const i = (y * src.width + x) * 4; if (d[i + 3] > 200 && d[i] + d[i + 1] + d[i + 2] > 60) { if (x < x0) x0 = x; if (x > x1) x1 = x; if (y < y0) y0 = y; if (y > y1) y1 = y; } }
+      if (x1 >= 0) bb = [x0, y0, x1 - x0 + 1, y1 - y0 + 1];
+    }
+    if (!bb) return;
+    const draw = bg === 'trans' ? src : artRender(4, lit, bg);
+    sizes.forEach(N => {
+      const c = fitSquare(draw, bb, N, padPx, false);
+      if (bg !== 'trans') {                                     // 实底：四周补满底色
+        const f = document.createElement('canvas'); f.width = f.height = N; const fg = f.getContext('2d');
+        fg.fillStyle = bg === 'black' ? '#000' : '#000a0d'; fg.fillRect(0, 0, N, N); fg.drawImage(c, 0, 0);
+        c.getContext('2d').drawImage(f, 0, 0);
+      }
+      const cell = document.createElement('div'); cell.style.textAlign = 'center';
+      cell.innerHTML = `<div style="font-size:12px;color:#aaa;margin-bottom:4px">${N}×${N}</div>`;
+      c.toBlob(b => {
+        const url = URL.createObjectURL(b); artUrls.push(url);
+        const im = new Image(); im.src = url; im.width = N; im.height = N; im.alt = `art_${tag}_${mode}_${N}.png`;
+        im.style.cssText = 'image-rendering:auto;background:repeating-conic-gradient(#444 0 25%,#2a2a2a 0 50%) 0 0/8px 8px;display:block;margin:0 auto';
+        const big = new Image(); big.src = url; big.width = big.height = 120; big.style.cssText = 'image-rendering:pixelated;display:block;margin:6px auto 0;background:repeating-conic-gradient(#444 0 25%,#2a2a2a 0 50%) 0 0/12px 12px';
+        const a = document.createElement('a'); a.href = url; a.download = `art_${tag}_${mode}_${N}x${N}.png`; a.textContent = '下载';
+        a.style.cssText = 'display:inline-block;margin-top:6px;font-size:12px;color:#9cf';
+        cell.append(im, big, a);
+      }, 'image/png');
+      box.appendChild(cell);
+    });
+  });
+}
+['artSrc', 'artBg', 'artPad', 'artCustom', 'artGlow'].forEach(id => document.getElementById(id).oninput = artRun);
+document.getElementById('artText').oninput = () => { document.getElementById('artSrc').value = 'custom'; artRun(); };
+/* 「按 PSD 上色」一栏的代码在 psdgrade.js（LUT 数据在 psdgrade_luts.js） */
+</script>
+<script src="psdgrade_luts.js?v=3"></script>
+<script src="psdgrade.js?v=3"></script>
+<script src="overlay.js?v=3"></script>
+<script src="lighting_presets.js?v=2"></script>
+<script src="lighting.js?v=7"></script>
+<script src="tabs.js?v=1"></script>
