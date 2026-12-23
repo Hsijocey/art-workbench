@@ -1,0 +1,1711 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8"><base href="../tno/"><meta name="theme-color" content="#1b1a18">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>TNO 图标工具 · 旗帜工作台</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link id="remoteFonts" rel="stylesheet" data-src="https://fonts.googleapis.com/css2?family=Noto+Serif+SC:wght@500;700;900&family=Noto+Serif+TC:wght@500;700;900&family=Noto+Sans+SC:wght@500;700;900&family=Noto+Sans+TC:wght@500;700;900&family=ZCOOL+QingKe+HuangYou&family=ZCOOL+XiaoWei&family=Ma+Shan+Zheng&family=LXGW+WenKai+TC:wght@400;700&family=Chiron+Sung+HK:wght@500;700&family=Chiron+Hei+HK:wght@500;700&family=Cactus+Classical+Serif&family=LXGW+Marker+Gothic&family=ZCOOL+KuaiLe&family=Long+Cang&family=Zhi+Mang+Xing&family=Liu+Jian+Mao+Cao&family=Huninn&family=Iansui&family=Anton&family=Bebas+Neue&family=Oswald:wght@700&family=Black+Ops+One&family=Russo+One&family=Alfa+Slab+One&family=Abril+Fatface&family=Playfair+Display:wght@900&family=Cinzel:wght@900&family=UnifrakturMaguntia&family=Pirata+One&family=Archivo+Black&family=Stardos+Stencil:wght@700&family=Special+Elite&family=Teko:wght@700&display=swap">
+<style>
+  @font-face { font-family: "Smiley Sans"; src: url("fonts/SmileySans-Oblique.woff2") format("woff2"); font-display: swap; }
+  :root { color-scheme: dark;
+    --bg: #1b1a18; --panel: #24221f; --panel2: #2c2925; --line: #3a362f;
+    --text: #e8e2d6; --dim: #a39a8a; --accent: #c8963e; --accent2: #e0b664; --bad: #d46a5a; --ok: #8fb069;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--text);
+         font: 14px/1.55 -apple-system, "PingFang SC", "Hiragino Sans GB", sans-serif; }
+  header { padding: 18px 28px; border-bottom: 1px solid var(--line); display: flex; align-items: baseline; gap: 16px; flex-wrap: wrap; }
+  header h1 { margin: 0; font-size: 19px; letter-spacing: .06em; color: var(--accent2); }
+  header .st { color: var(--dim); font-size: 12.5px; }
+  .tabs { display: flex; gap: 4px; padding: 14px 28px 0; flex-wrap: wrap; }
+  .tab { padding: 9px 18px; border: 1px solid var(--line); border-bottom: none; border-radius: 8px 8px 0 0;
+         background: var(--panel); color: var(--dim); cursor: pointer; user-select: none; }
+  .tab.on { background: var(--panel2); color: var(--text); }
+  main { padding: 0 28px 40px; }
+  .page { display: none; background: var(--panel2); border: 1px solid var(--line); border-radius: 0 10px 10px 10px;
+          padding: 22px; grid-template-columns: minmax(320px, 440px) 1fr; gap: 26px; }
+  .page.on { display: grid; }
+  h3 { margin: 0 0 10px; font-size: 13px; font-weight: 600; color: var(--accent2); letter-spacing: .05em; }
+  .sec { margin-bottom: 20px; }
+  .drops { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+  .drop { position: relative; border: 1.5px dashed #5a5246; border-radius: 9px; min-height: 132px; padding: 10px 10px 30px;
+          display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px;
+          color: var(--dim); text-align: center; cursor: pointer; background: #23211e; transition: border-color .15s; }
+  .drop:hover, .drop.hot, .drop.armed { border-color: var(--accent); }
+  .drop.armed { box-shadow: 0 0 0 2px #c8963e44 inset; }
+  .drop img { max-width: 100%; max-height: 100px; object-fit: contain;
+              background: repeating-conic-gradient(#3a3631 0 25%, #2e2b27 0 50%) 0 0/14px 14px; border-radius: 4px; }
+  .drop .lbl { font-size: 12.5px; }
+  .drop .lbl b { color: var(--text); font-weight: 500; }
+  .drop .x { position: absolute; top: 4px; right: 7px; color: var(--dim); font-size: 16px; display: none; }
+  .drop.has .x { display: block; }
+  .drop input { display: none; }
+  .drop .paste { position: absolute; bottom: 6px; left: 50%; transform: translateX(-50%); padding: 1px 10px; font-size: 11.5px;
+                 border: 1px solid var(--line); border-radius: 20px; color: var(--dim); background: #2a2723; white-space: nowrap; }
+  .drop .paste:hover { color: var(--text); border-color: var(--accent); }
+  .drop.wide { min-height: 110px; }
+  .seg { display: inline-flex; border: 1px solid var(--line); border-radius: 7px; overflow: hidden; margin-bottom: 10px; flex-wrap: wrap; }
+  .seg label { padding: 6px 13px; cursor: pointer; color: var(--dim); }
+  .seg input { display: none; }
+  .seg label:has(input:checked) { background: #3b352b; color: var(--text); }
+  .row { display: grid; grid-template-columns: 104px 1fr 44px; align-items: center; gap: 10px; margin: 8px 0; }
+  .row .v { color: var(--dim); text-align: right; font-variant-numeric: tabular-nums; }
+  select, input[type=range] { width: 100%; }
+  select { background: #23211e; color: var(--text); border: 1px solid var(--line); border-radius: 6px; padding: 5px 7px; }
+  input[type=range] { accent-color: var(--accent); }
+  .chk { display: flex; align-items: center; gap: 8px; margin: 7px 0; color: var(--text); }
+  .chk input { accent-color: var(--accent); }
+  .sizes { display: flex; gap: 6px; flex-wrap: wrap; }
+  .sizes label { border: 1px solid var(--line); border-radius: 7px; padding: 4px 10px; cursor: pointer; color: var(--dim); }
+  .sizes label:has(input:checked) { background: #3b352b; color: var(--text); border-color: #5b5141; }
+  .sizes input { display: none; }
+  .hint { color: var(--dim); font-size: 12px; margin-top: 4px; }
+  details { border-top: 1px solid var(--line); padding-top: 10px; }
+  summary { cursor: pointer; color: var(--dim); }
+  .go { width: 100%; padding: 13px; font-size: 15.5px; letter-spacing: .1em; border: none; border-radius: 9px; cursor: pointer;
+        background: linear-gradient(#d4a24a, #b07f2c); color: #1d160b; font-weight: 600; }
+  .go:disabled { opacity: .55; cursor: progress; }
+  .out { min-height: 480px; display: flex; flex-direction: column; gap: 16px; }
+  .empty { flex: 1; display: flex; align-items: center; justify-content: center; color: #6e665a;
+           border: 1px dashed var(--line); border-radius: 10px; min-height: 200px; }
+  .res { display: flex; gap: 22px; flex-wrap: wrap; align-items: flex-start; }
+  .card { background: #201e1b; border: 1px solid var(--line); border-radius: 10px; padding: 12px; }
+  .card .t { color: var(--dim); font-size: 12px; margin-bottom: 8px; display: flex; justify-content: space-between; gap: 12px; align-items: center; }
+  .card img { display: block; image-rendering: pixelated; border-radius: 4px; }
+  .big img { width: 496px; max-width: 100%; }
+  .small img { width: 248px; max-width: 100%; }
+  .ex { display: flex; gap: 12px; flex-wrap: wrap; align-items: flex-end; }
+  .actions { display: flex; gap: 10px; flex-wrap: wrap; }
+  .btn { padding: 7px 13px; border-radius: 7px; border: 1px solid var(--line); background: #2f2b25; color: var(--text);
+         text-decoration: none; cursor: pointer; font-size: 13px; }
+  .btn:hover { border-color: var(--accent); }
+  .msg { padding: 10px 12px; border-radius: 8px; font-size: 13px; }
+  .msg.err { background: #3a2220; color: #f0b3a8; border: 1px solid #5b302a; }
+  .msg.note { background: #2f2a1f; color: #e6cf9c; border: 1px solid #4b4129; }
+  .spin { display: inline-block; width: 14px; height: 14px; border: 2px solid #1d160b55; border-top-color: #1d160b;
+          border-radius: 50%; animation: r .8s linear infinite; vertical-align: -2px; margin-right: 6px; }
+  .chips { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; align-items: center; }
+  .chips::before { content: "示例："; color: var(--dim); font-size: 12px; }
+  .chip { padding: 2px 9px; border: 1px solid var(--line); border-radius: 20px; font-size: 12px; color: var(--dim); cursor: pointer; }
+  .chip:hover { color: var(--text); border-color: var(--accent); }
+  .tabs { flex-wrap: wrap; }
+  .gal { display: grid; grid-template-columns: repeat(auto-fill, minmax(120px, 1fr)); gap: 8px; }
+  .pc { border: 1.5px solid var(--line); border-radius: 8px; padding: 6px; cursor: pointer; background: #23211e; text-align: center; font-size: 11.5px; color: var(--dim); }
+  .pc img { width: 100%; image-rendering: pixelated; border-radius: 4px; background: #2e2e2e; }
+  .pc.on { border-color: var(--accent); color: var(--text); background: #2f2a22; }
+  .gl { display: grid; grid-template-columns: 22px 1fr 90px 34px; gap: 6px; align-items: center; margin: 4px 0; font-size: 12.5px; }
+  .gl input[type=checkbox] { accent-color: var(--accent); }
+  .grid2 { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 12px; }
+  .lcwrap { margin: 8px 0; }
+  #lc { width: 100%; max-width: 440px; display: block; border-radius: 8px; touch-action: none; cursor: crosshair;
+        background: repeating-conic-gradient(#3a3631 0 25%, #2e2b27 0 50%) 0 0/16px 16px; }
+  .drops5 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+  .drops5 .drop { min-height: 104px; padding: 6px 6px 28px; }
+  .drops5 .drop img { max-height: 64px; }
+  .drops5 .drop.off { opacity: .3; }
+  #lpad { width: 100%; max-width: 440px; aspect-ratio: 110 / 51; display: block; border-radius: 8px; touch-action: none; cursor: crosshair;
+          background: #f2ede2; }
+  .fxc img { aspect-ratio: 1; object-fit: contain; image-rendering: auto; background: #3a3a3a; }
+  .fxrow { border: 1px solid var(--line); border-radius: 8px; padding: 8px 10px; margin: 8px 0; background: #23211e; }
+  .fxrow .hd { display: flex; justify-content: space-between; align-items: center; color: var(--accent2); font-size: 13px; }
+  .fxrow .hd a { color: var(--dim); cursor: pointer; }
+  .toast { position: fixed; left: 50%; bottom: 26px; transform: translateX(-50%); background: #3b352b; color: var(--text);
+           border: 1px solid #5b5141; padding: 8px 16px; border-radius: 8px; opacity: 0; transition: opacity .2s; pointer-events: none; }
+  .toast.on { opacity: 1; }
+  @keyframes r { to { transform: rotate(360deg); } }
+  @media (max-width: 820px) {
+    header, .tabs, main { padding-left: 12px; padding-right: 12px; }
+    .page { grid-template-columns: 1fr; padding: 14px; }
+    .big img { width: 100%; }
+  }
+
+  .out .big img, #out-ref .small img { background: repeating-conic-gradient(#35332f 0 25%,#292724 0 50%) 0/16px 16px; }
+  #out-glow.dark-bg .big img, #out-glow.dark-bg .small img, #out-glow.dark-bg .ex img { background: #121619; }
+  .glow-presets { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 6px; }
+  .glow-pre { display: inline-flex; align-items: center; gap: 6px; padding: 5px 10px; border: 1.5px solid var(--line); border-radius: 8px; background: #23211e; color: var(--dim); font-size: 12px; cursor: pointer; }
+  .glow-pre:hover { color: var(--text); border-color: var(--accent); }
+  .glow-pre.on { border-color: var(--accent); color: var(--text); background: #2f2a22; }
+  .glow-dot { width: 11px; height: 11px; border-radius: 50%; display: inline-block; box-shadow: 0 0 6px currentColor; }
+  .glow-colors { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-top: 8px; }
+  .glow-colors label { display: flex; align-items: center; justify-content: space-between; gap: 6px; background: #23211e; border: 1px solid var(--line); border-radius: 7px; padding: 5px 8px; font-size: 12px; color: var(--dim); }
+  .glow-colors input[type=color] { width: 28px; height: 22px; border: none; background: none; padding: 0; cursor: pointer; }
+  .png-save { min-height: 40px; touch-action: manipulation; }
+
+  body { background: var(--bg); color: var(--text); padding-left: max(0px, env(safe-area-inset-left, 0px)); padding-right: max(0px, env(safe-area-inset-right, 0px)); }
+  a[download] { display: inline-block; }
+  .out img[src^="data:"] { cursor: pointer; }
+  .saveall { margin-top: 4px; }
+  .saveall .btn { font-size: 14px; padding: 9px 16px; background: #3b352b; border-color: #5b5141; }
+  .savehint { color: var(--dim); font-size: 12px; }
+  .boot { margin: 0 28px; padding: 12px 14px; border: 1px solid var(--line); border-radius: 9px; background: var(--panel); display: flex; gap: 12px; align-items: center; }
+  .boot .bar { flex: 1; height: 6px; background: #3a362f; border-radius: 3px; overflow: hidden; }
+  .boot .bar i { display: block; height: 100%; width: 5%; background: var(--accent); transition: width .4s; }
+  .boot.done { display: none; }
+  .boot.fail { border-color: #5b302a; color: #f0b3a8; }
+  .drop .paste { cursor: text; }
+  @media (max-width: 820px) { .boot { margin: 0 12px; } .tab { padding: 7px 11px; font-size: 13px; } .row { grid-template-columns: 88px 1fr 40px; } }
+</style>
+<script>
+// ---- in-browser backend: the Python pipeline runs in a Web Worker (Pyodide)
+let WK,failed='',bootTimer;
+function loadFailure(message){
+  failed=message;
+  clearTimeout(bootTimer);
+  const show=()=>{const b=document.getElementById('boot');b.classList.remove('done');b.classList.add('fail');document.getElementById('bootmsg').textContent='计算环境载入失败。请用 Safari 或 Chrome 打开，或切换网络重试。'+message;};
+  if(document.getElementById('boot')) show();else document.addEventListener('DOMContentLoaded',show,{once:true});
+  for(const id in _wait){_wait[id](JSON.stringify({error:message}));delete _wait[id];}
+}
+function loadingTick(){clearTimeout(bootTimer);bootTimer=setTimeout(()=>{const b=document.getElementById('boot');b.classList.add('fail');document.getElementById('bootmsg').textContent='网络较慢，仍在加载。可以继续等待或重新加载。';},85000);}
+
+let _seq = 0; const _wait = {};
+try {
+ WK=new Worker(new URL('../flags/engine.js?v=1',document.baseURI));
+ WK.onerror=()=>loadFailure('无法启动渲染引擎');
+ loadingTick();
+ WK.onmessage = ev => {
+  const m = ev.data;
+  if (m.type === 'status') { loadingTick();document.getElementById('boot').classList.remove('fail'); document.getElementById('bootmsg').textContent = m.text; document.getElementById('bootbar').style.width = (m.pct || 5) + '%'; }
+  else if (m.type === 'ready') { clearTimeout(bootTimer); document.getElementById('boot').classList.add('done'); }
+  else if (m.type === 'fatal') loadFailure(m.text);
+  else if (m.type === 'result') { const r = _wait[m.id]; delete _wait[m.id]; r && r(m.out); }
+};
+ } catch(e){loadFailure('浏览器不支持本地计算');}
+function callWorker(kind, payload) { return new Promise(res => { if(failed){res(JSON.stringify({error:failed}));return;}  const id = ++_seq; _wait[id] = res; WK.postMessage({ id, kind, payload }); }); }
+const _fetch = window.fetch.bind(window);
+const SAMPLES = [{ id: 'france', name: '法国' }, { id: 'usa', name: '美国' }, { id: 'germany', name: '德国' }, { id: 'user_flag1', name: '海军旗' }, { id: 'spain_republic', name: '西班牙共和国' }, { id: 'gop', name: '共和党' }];
+const json = (o, status) => new Response(JSON.stringify(o), { status: status || 200, headers: { 'Content-Type': 'application/json' } });
+window.fetch = async (url, opt) => {
+  const u = String(url);
+  if (u === '/api/status') return json({ out: '你的设备（不上传）', lan: null });
+  if (u === '/api/samples') return json(SAMPLES);
+  if (u.startsWith('/sample/')) return _fetch('img/samples/' + u.slice(8) + '.png');
+  if (u.startsWith('/cloth/')) return _fetch('img/cloth/' + u.slice(7) + '.png');
+  if (u.startsWith('/refsample/')) return _fetch('img/reference/' + u.slice(11) + '.png');
+  if (u.startsWith('/thumb/')) return _fetch('img/thumb/' + u.slice(7) + '.png');
+  if (u.startsWith('/testimg/')) return _fetch('img/test/' + u.slice(9) + '.png');
+  if (u === '/api/reveal') return json({ ok: true });
+  if (u === '/api/presets') { const out = JSON.parse(await callWorker('info', '')); return json(out); }
+  if (u.startsWith('/api/')) {
+    const out = JSON.parse(await callWorker(u.slice(5), opt && opt.body || '{}'));
+    return json(out, out.error ? 400 : 200);
+  }
+  return _fetch(url, opt);
+};
+
+// ---- saving files: inside the Claude artifact viewer plain download links do nothing; the page must ask the viewer
+// through the "downloads" capability. Outside the viewer (local preview) the normal download links keep working.
+let DL = null;
+if (window.claude && typeof window.claude.use === 'function') {
+  window.claude.use('downloads').then(d => { DL = d; document.documentElement.classList.toggle('dl-on', !!d); }).catch(() => {});
+}
+function _toast(t) { const el = document.getElementById('toast'); if (!el) return; el.textContent = t; el.classList.add('on'); clearTimeout(el._t); el._t = setTimeout(() => el.classList.remove('on'), 2200); }
+function dataUrlBlob(u) {
+  const i = u.indexOf(','), head = u.slice(0, i), body = u.slice(i + 1);
+  const mime = (head.match(/data:([^;]+)/) || [])[1] || 'application/octet-stream';
+  if (/;base64/.test(head)) { const b = atob(body), a = new Uint8Array(b.length); for (let k = 0; k < b.length; k++) a[k] = b.charCodeAt(k); return new Blob([a], { type: mime }); }
+  return new Blob([decodeURIComponent(body)], { type: mime });
+}
+async function saveFile(filename, data) {
+  if (!DL) { _toast('这个页面现在没有保存权限：请在 Claude 里打开这个链接，或用电脑浏览器右键另存为'); return false; }
+  try { await DL.save({ filename, data }); _toast('已保存：' + filename); return true; }
+  catch (e) {
+    const c = e && e.code;
+    if (c === 'declined') _toast('已取消保存');
+    else if (c === 'rate_limited') _toast('上一个保存确认还没处理完，稍等再点');
+    else if (c === 'too_large') _toast('文件太大，换成单张下载');
+    else _toast('这里没法保存（' + (c || 'unavailable') + '）');
+    return false;
+  }
+}
+// minimal ZIP writer (stored, no compression: PNG is already compressed)
+const _crcT = (() => { const t = new Uint32Array(256); for (let n = 0; n < 256; n++) { let c = n; for (let k = 0; k < 8; k++) c = c & 1 ? 0xEDB88320 ^ (c >>> 1) : c >>> 1; t[n] = c >>> 0; } return t; })();
+function _crc(b) { let c = 0xFFFFFFFF; for (let i = 0; i < b.length; i++) c = _crcT[(c ^ b[i]) & 255] ^ (c >>> 8); return (c ^ 0xFFFFFFFF) >>> 0; }
+async function makeZip(files) {
+  const enc = new TextEncoder(), parts = [], central = []; let off = 0;
+  for (const f of files) {
+    const name = enc.encode(f.name), data = new Uint8Array(await f.blob.arrayBuffer()), crc = _crc(data);
+    const h = new DataView(new ArrayBuffer(30));
+    h.setUint32(0, 0x04034b50, true); h.setUint16(4, 20, true); h.setUint16(6, 0x0800, true); h.setUint16(8, 0, true);
+    h.setUint32(14, crc, true); h.setUint32(18, data.length, true); h.setUint32(22, data.length, true); h.setUint16(26, name.length, true);
+    parts.push(new Uint8Array(h.buffer), name, data);
+    const c = new DataView(new ArrayBuffer(46));
+    c.setUint32(0, 0x02014b50, true); c.setUint16(4, 20, true); c.setUint16(6, 20, true); c.setUint16(8, 0x0800, true);
+    c.setUint32(16, crc, true); c.setUint32(20, data.length, true); c.setUint32(24, data.length, true); c.setUint16(28, name.length, true); c.setUint32(42, off, true);
+    central.push(new Uint8Array(c.buffer), name);
+    off += 30 + name.length + data.length;
+  }
+  const csize = central.reduce((s, x) => s + x.length, 0), e = new DataView(new ArrayBuffer(22));
+  e.setUint32(0, 0x06054b50, true); e.setUint16(8, files.length, true); e.setUint16(10, files.length, true); e.setUint32(12, csize, true); e.setUint32(16, off, true);
+  return new Blob([...parts, ...central, new Uint8Array(e.buffer)], { type: 'application/zip' });
+}
+function _nameFor(img) {
+  const box = img.closest('.card, .ex > div, div[style*="text-align:center"]');
+  const a = box && box.querySelector('a[download]');
+  if (a) return a.getAttribute('download');
+  return img.closest('.card.big') ? '图标_放大4倍.png' : '图标.png';
+}
+document.addEventListener('click', e => {
+  if (!DL) return;                                  // not in the viewer: let normal links work
+  const a = e.target.closest && e.target.closest('a[download]');
+  if (a && /^data:/.test(a.getAttribute('href') || '')) {
+    e.preventDefault(); saveFile(a.getAttribute('download') || '图标.png', dataUrlBlob(a.getAttribute('href'))); return;
+  }
+  const img = e.target.closest && e.target.closest('.out img');
+  if (img && /^data:/.test(img.getAttribute('src') || '')) { e.preventDefault(); saveFile(_nameFor(img), dataUrlBlob(img.getAttribute('src'))); }
+}, true);
+// "save everything" button under every result
+new MutationObserver(muts => {
+  for (const m of muts) {
+    const out = m.target.closest ? m.target.closest('.out') : null;
+    if (!out || out.querySelector('.saveall')) continue;
+    const links = [...out.querySelectorAll('a[download], button.png-save')];
+    if (links.length < 2) continue;
+    const box = document.createElement('div'); box.className = 'actions saveall';
+    const b = document.createElement('button'); b.className = 'btn'; b.type = 'button';
+    b.textContent = '全部打包下载（' + links.length + ' 张，zip）';
+    b.onclick = async () => {
+      const seen = {}, files = [];
+      for (const a of out.querySelectorAll('a[download], button.png-save')) {
+        let n = a.getAttribute('download') || a.dataset.filename || 'image.png';
+        if (seen[n]) { seen[n]++; n = n.replace(/(\.[a-z0-9]+)$/i, '_' + seen[n] + '$1'); } else seen[n] = 1;
+        files.push({ name: n, blob: dataUrlBlob(a.dataset.png || a.getAttribute('href')) });
+      }
+      const tab = (document.querySelector('.tab.on') || {}).textContent || '图标';
+      const z = await makeZip(files);
+      if (DL) saveFile(tab.replace(/[\s·/]+/g, '_') + '.zip', z);
+      else { const u = URL.createObjectURL(z), l = document.createElement('a'); l.href = u; l.download = 'icons.zip'; document.body.appendChild(l); l.click(); l.remove(); setTimeout(() => URL.revokeObjectURL(u), 4000); }
+    };
+    box.appendChild(b); out.appendChild(box);
+  }
+}).observe(document.documentElement, { childList: true, subtree: true });
+</script>
+
+<style>
+#mobileNav{display:none}
+#boot{font-size:14px;flex-wrap:wrap;margin-top:12px}
+#boot .bar{min-width:55px}
+#boot:not(.fail) button{display:none}
+#boot.fail .bar{display:none}
+#p-i121 .chip{cursor:pointer}
+#p-i121 .big img{-webkit-touch-callout:default;user-select:auto}
+#p-i121 .saveTools{display:flex;flex-wrap:wrap;align-items:center;gap:10px;margin:12px 0 4px}
+#p-i121 .saveTools .btn{font-weight:600;padding:10px 15px;color:var(--accent2)}
+#p-i121 .saveTools span{color:#c7bda9;font-size:14px}
+#p-i121 .big{max-width:100%}
+.tab:focus-visible,.chip:focus-visible{outline:2px solid var(--accent2)}
+@media(max-width:820px){
+ header{padding:13px 14px 9px;gap:4px 12px;justify-content:space-between;align-items:center}
+ header h1{font-size:18px}header .st{font-size:12px}
+ .tabs{display:none}
+ #mobileNav{display:grid;gap:8px;padding:12px;grid-template-columns:minmax(0,1fr) auto}
+ #mobileNav select,#mobileNav button{border:1px solid #655538;border-radius:9px;padding:9px 12px;background:#2c2925;color:#f0ca84;min-width:0;max-width:100%;font:500 16px/1.4 system-ui;min-height:44px}
+ #mobileNav button{font-size:14px;color:var(--text)}
+ #boot{padding:9px 12px;gap:8px;font-size:13px;margin:10px 12px 0}
+ .page{border-radius:12px;grid-template-columns:minmax(0,1fr);padding:14px;gap:16px}
+ .page>*,.res>*,.out,.card,.row input,.row select,.seg label,.drop,.ctrl{min-width:0;max-width:100%}
+ .row{grid-template-columns:94px minmax(0,1fr) 34px;min-height:38px}
+ input[type=range]{height:30px;max-width:100%}
+ .out .res{display:grid;grid-template-columns:minmax(0,1fr);gap:12px}
+ .out .big img,.out .small img{width:100%;max-width:100%;height:auto}
+ .out .card .t{flex-wrap:wrap;gap:5px}
+ .out .ex .btn,.out .actions .btn,.btn{min-height:40px;display:inline-flex;align-items:center;justify-content:center}
+ #p-i121 .chip{font:14px/1.4 system-ui;display:inline-flex;align-items:center;min-height:36px;padding:6px 11px;background:#26231f;color:#e2dace}
+ #p-i121 .chip.active{border-color:var(--accent2);color:var(--accent2);background:#403425}
+ .drop .lbl{overflow-wrap:anywhere;max-width:100%}
+ #p-i121 .sec{margin-bottom:16px}#p-i121 h3{font-size:16px}
+ #p-i121 .seg span{font-size:14px;padding:8px}
+ #p-i121 .go{min-height:48px;font-weight:650}
+ #out-i121:has(>.empty){display:none}
+ main{padding-bottom:calc(24px + env(safe-area-inset-bottom))}
+}
+</style></head><body><header>
+  <h1>TNO 图标工具</h1>
+  <span class="st" id="status">所有处理都在你的设备上完成，不上传图片</span>
+</header>
+
+<div class="boot" id="boot"><span id="bootmsg" role="status">首次加载约 70 MB，可先选择图片</span><span class="bar"><i id="bootbar"></i></span><button type="button" class="btn" id="retryBoot">重新加载</button></div>
+<nav id="mobileNav" aria-label="工具选择"><select id="toolPicker" aria-label="切换制作工具"></select><button type="button" id="quickFlag">挂旗工具</button></nav>
+<div class="tabs">
+  <div class="tab" data-p="portrait">头像 · PNG + 分层 IPV</div>
+  <div class="tab" data-p="sus">佛朗哥风格 · 人像 + 旗帜</div>
+  <div class="tab on" data-p="i121">Icon_121 风格 · 旗帜</div>
+  <div class="tab" data-p="map">地图</div>
+  <div class="tab" data-p="emb">标志</div>
+  <div class="tab" data-p="glow">发光标志 · Mute</div>
+  <div class="tab" data-p="obj">物体</div>
+  <div class="tab" data-p="fx">云雾 · 烟 · 光 素材</div>
+  <div class="tab" data-p="txt">字体</div>
+  <div class="tab" data-p="pst">海报</div>
+  <div class="tab" data-p="line">线条</div>
+  <div class="tab" data-p="grade">调色 · 打光</div>
+  <div class="tab" data-p="ref">挂旗 · 描边 · 激光网</div>
+  <div class="tab" data-p="bor">Bormann · 11 套工程预设</div>
+</div>
+
+<main>
+  <section class="page" id="p-portrait" style="grid-template-columns:1fr;padding:0;overflow:hidden">
+    <iframe data-src="portrait/panel.html?v=portrait-011-live-tonal" title="头像渲染与IPV下载" style="border:0;width:100%;height:1400px" loading="eager"></iframe>
+  </section>
+  <section class="page" id="p-bor">
+    <div>
+      <div class="sec"><h3>Bormann 工程预设</h3>
+        <div class="hint">11 套独立组合，43 个可替换位置。先选预设和位置，再上传自己的透明 PNG；可替换多个位置。原工程画布为 120×120。</div>
+        <div class="gal" id="b-gallery"></div>
+        <p class="hint" id="b-note"></p>
+      </div>
+      <div class="sec">
+        <h3>替换素材</h3>
+        <div class="row"><span>素材位置</span><select id="b-slot" aria-label="Bormann 素材位置"></select><span></span></div>
+        <label id="b-drop" class="b-upload" style="display:block;border:2px dashed #665b45;border-radius:12px;padding:24px;text-align:center;cursor:pointer">
+          <input id="b-file" type="file" accept="image/*" style="width:100%;margin-bottom:12px">
+          <span id="b-upload-label">选择图片，或拖入／粘贴透明 PNG</span>
+          <img id="b-upload-preview" alt="当前替换素材" hidden style="max-height:130px;max-width:100%;margin:12px auto;object-fit:contain">
+        </label>
+        <div class="actions"><button class="btn" id="b-clear" type="button">移除当前替换</button><button class="btn" id="b-reset" type="button">恢复整套原素材</button></div>
+        <div class="hint" id="b-upload-list">未替换时，可查看工程的组合与单独效果。</div>
+      </div>
+      <div class="sec">
+        <label class="chk"><input id="b-keep" type="checkbox" checked>组合中保留其他原工程素材</label>
+        <label class="chk"><input id="b-grade" type="checkbox" checked>组合使用本工程调色</label>
+        <div class="hint">下方始终另附所选素材的未调色／工程调色透明 PNG。烟雾、火光也能单独导出。更换人像或物体后的凹凸光照为校准近似。</div>
+      </div>
+      <div class="sec exportbox" data-tab="bor"></div>
+      <button class="go" id="go-bor">渲染组合＋单独素材</button>
+    </div>
+    <div class="out" id="out-bor"><div class="empty">选择预设后上传素材，或直接查看原工程效果</div></div>
+  </section>
+  <!-- ============ suspsain / Franco style ============ -->
+  <section class="page" id="p-sus">
+    <div>
+      <div class="sec">
+        <h3>人像</h3>
+        <div class="drops">
+          <label class="drop" data-key="right"><span class="x" title="移除">×</span>
+            <input type="file" accept="image/*">
+            <span class="lbl"><b>右侧人物</b><br>上层；只有一个人时放这里</span><span class="paste" contenteditable="true" inputmode="none">长按粘贴或点选图片</span></label>
+          <label class="drop" data-key="left"><span class="x" title="移除">×</span>
+            <input type="file" accept="image/*">
+            <span class="lbl"><b>左侧人物</b>（可选）<br>下层</span><span class="paste" contenteditable="true" inputmode="none">长按粘贴或点选图片</span></label>
+        </div>
+        <div class="hint">可以 ⌘V 直接粘贴复制的图片（会放进高亮的框；先点一下框里的“粘贴”或把鼠标移到框上就能选目标）。透明 PNG 最好；不透明的会自动抠图。</div>
+      </div>
+
+      <div class="sec">
+        <h3>旗帜</h3>
+        <div class="seg">
+          <label><input type="radio" name="fm" value="custom" checked><span>换成我的旗帜</span></label>
+          <label><input type="radio" name="fm" value="original"><span>原西班牙旗</span></label>
+          <label><input type="radio" name="fm" value="none"><span>不要旗帜</span></label>
+        </div>
+        <div id="susflagbox">
+          <h3>布面底图模板</h3>
+          <div class="row"><span>选择白布</span><select id="s_template"><option value="original">原 PSD 布面</option><option value="white_wide">白旗 1 · 横向舒展</option><option value="white_sweep">白旗 2 · 平缓下垂</option><option value="white_billowed">白旗 3 · 卷曲飘扬</option></select><span></span></div>
+          <img id="s_template_preview" alt="所选白旗布面" style="display:none;width:100%;max-height:210px;object-fit:contain;background:#323232;margin:8px 0">
+          <div class="hint">白旗 1–3 来自你提供的三张图；保留各自轮廓和褶皱，已去除天空背景。更换模板后，底图和成品都会更新。</div>
+          <label class="drop wide" data-key="flag"><span class="x" title="移除">×</span>
+            <input type="file" accept="image/*">
+            <span class="lbl"><b>平面旗帜图案</b><br>任意比例，正面平铺的旗帜图片</span><span class="paste" contenteditable="true" inputmode="none">长按粘贴或点选图片</span></label>
+          <div class="chips" data-for="flag"></div>
+          <div class="row"><span>褶皱柔和</span><input type="range" id="s_soft" min="0" max="12" step="0.5" value="6"><span class="v" id="s_soft-v">6</span></div>
+          <div class="row"><span>明暗强度</span><input type="range" id="s_depth" min="0.4" max="1.6" step="0.05" value="1"><span class="v" id="s_depth-v">1</span></div>
+          <div class="row"><span>旗帜起伏</span><select id="s_relief"><option value="cloth" selected>只按布面起伏（较柔和）</option><option value="printed">旧版：图案也参与浮雕</option></select><span></span></div>
+          <label class="chk"><input type="checkbox" id="s_split">纯旗帜保留原版彩边（红蓝色散）</label>
+          <div class="hint">单独生成自定义旗帜时，默认去掉红蓝错位，保留暖色和颗粒。人像组合、原西班牙旗仍使用原版外层效果。</div>
+          <div class="hint">透明 PNG 的透明部分露出白布。布面模式保留条纹和徽记的颜色边缘，减少印刷图案产生的硬凸起；原西班牙旗仍按 PSD 原流程处理。</div>
+          <div class="hint">褶皱柔和越大，高光阴影越宽大、越平滑（图案本身不会变糊）；明暗强度调褶皱的深浅。</div>
+        </div>
+      </div>
+
+      <div class="sec">
+        <h3>参数</h3>
+        <div class="row"><span>预处理</span>
+          <select id="pre">
+            <option value="detail" selected>保细节加强（默认）</option>
+            <option value="flat">平涂（模糊、噪点多的照片）</option>
+            <option value="skin">磨皮</option>
+            <option value="none">不处理</option>
+          </select><span></span></div>
+        <div class="row"><span>影调匹配</span><input type="range" id="tone" min="0" max="1" step="0.05" value="0.5"><span class="v" id="tone-v">0.5</span></div>
+        <label class="chk"><input type="checkbox" id="center" checked>单人时居中放大</label>
+        <details>
+          <summary>高级</summary>
+          <div class="row"><span>人像补光</span><input type="range" id="light" min="0" max="1" step="0.05" value="0" disabled><span class="v" id="light-v">0</span></div>
+          <div class="hint" id="light_hint">先上传人像后可用；这项不会改变旗帜。旗帜明暗请调“明暗强度”。</div>
+          <div class="row"><span>旗帜亮度压缩</span><input type="range" id="flag_tone" min="0" max="1" step="0.05" value="1"><span class="v" id="flag_tone-v">1</span></div>
+          <label class="chk"><input type="checkbox" id="outer" checked>外层效果（色散、颗粒、暖色纹理）</label>
+        </details>
+      </div>
+      <div class="sec exportbox" data-tab="sus"></div>
+      <button class="go" id="go-sus">一键处理</button>
+    </div>
+    <div class="out" id="out-sus"><div class="empty">结果会显示在这里</div></div>
+  </section>
+
+  <!-- ============ Icon_121 style ============ -->
+  <section class="page on" id="p-i121">
+    <div>
+      <div class="sec">
+        <h3>旗帜图案</h3>
+        <label class="drop wide" data-key="i121flag"><span class="x" title="移除">×</span>
+          <input type="file" accept="image/*">
+          <span class="lbl"><b>平面旗帜图案</b><br>任意比例，正面平铺的旗帜图片</span><span class="paste" contenteditable="true" inputmode="none">长按粘贴或点选图片</span></label>
+        <div class="chips" data-for="i121flag"></div>
+        <div class="row"><span>褶皱柔和</span><input type="range" id="i_soft" min="0" max="12" step="0.5" value="0"><span class="v" id="i_soft-v">0</span></div>
+        <div class="row"><span>明暗强度</span><input type="range" id="i_depth" min="0.4" max="1.6" step="0.05" value="1"><span class="v" id="i_depth-v">1</span></div>
+      </div>
+      <div class="sec">
+        <h3>顶边白边（高光）</h3>
+        <div class="seg">
+          <label><input type="radio" name="hlmode" value="custom" checked><span>自己调</span></label>
+          <label><input type="radio" name="hlmode" value="ps"><span>和 PSD 原样一致</span></label>
+        </div>
+        <div id="hlbox">
+          <div class="row"><span>宽度 px</span><input type="range" id="hl_width" min="0.5" max="4" step="0.25" value="1"><span class="v" id="hl_width-v">1</span></div>
+          <div class="row"><span>柔和（硬→软）</span><input type="range" id="hl_softness" min="0" max="3" step="0.25" value="0"><span class="v" id="hl_softness-v">0</span></div>
+          <div class="row"><span>不透明度</span><input type="range" id="hl_opacity" min="0" max="1" step="0.05" value="0.45"><span class="v" id="hl_opacity-v">0.45</span></div>
+          <div class="row"><span>长度（从旗杆起）</span><input type="range" id="hl_length" min="0.1" max="1" step="0.05" value="1"><span class="v" id="hl_length-v">1</span></div>
+          <div class="row"><span>光线角度</span><input type="range" id="hl_angle" min="0" max="180" step="1" value="71"><span class="v" id="hl_angle-v">71</span></div>
+          <div class="hint">默认值≈PSD 里的 1px 斜面高光。不透明度拉到 0 就是去掉白边。</div>
+        </div>
+        <label class="chk"><input type="checkbox" id="africa_shadow">保留非洲的投影（会在旗帜白色部分留下一团暗影）</label>
+        <div class="hint">选好图案后点“一键处理”。手机可长按成品保存原图。</div>
+      </div>
+      <div class="sec exportbox" data-tab="i121"></div>
+      <button class="go" id="go-i121">一键处理</button>
+    </div>
+    <div class="out" id="out-i121"><div class="empty">结果会显示在这里</div></div>
+  </section>
+
+  <!-- ============ maps ============ -->
+  <section class="page" id="p-map">
+    <div>
+      <div class="sec">
+        <h3>地图素材</h3>
+        <label class="drop wide" data-key="mapimg"><span class="x" title="移除">×</span>
+          <input type="file" accept="image/*">
+          <span class="lbl"><b>地图轮廓</b><br>透明 PNG 最好；白底/纯色底会自动去底</span><span class="paste" contenteditable="true" inputmode="none">长按粘贴或点选图片</span></label>
+        <div class="chips2" data-for="mapimg"><span class="hint">示例：</span><span class="chip" data-src="/testimg/france">法国</span></div>
+      </div>
+      <div class="sec"><h3>风格（来自你的 PSD）</h3><div class="gal" id="gal-map"></div><div class="hint" id="note-map"></div></div>
+      <div class="sec" id="layerbox" hidden>
+        <h3>分层（只有这个风格有）</h3>
+        <div class="hint">在下面的地图上一下一下点，把想单独抬起来的区域圈起来，再点“完成这一层”。每一层都按原 PSD 里复制出来的那层处理：自己的黑边和斜面，叠在整张地图上面。可以加很多层。</div>
+        <div class="lcwrap"><canvas id="lc"></canvas><div class="hint" id="lc-empty">先在上面上传或粘贴地图</div></div>
+        <div class="seg">
+          <label><input type="radio" name="lstyle" value="a" checked><span>普通加层（黑边浮起）</span></label>
+          <label><input type="radio" name="lstyle" value="b"><span>高亮加层（更亮）</span></label>
+        </div>
+        <div class="actions">
+          <button class="btn" id="l-done" type="button">完成这一层</button>
+          <button class="btn" id="l-undo" type="button">撤销一个点</button>
+          <button class="btn" id="l-del" type="button">删掉最后一层</button>
+          <button class="btn" id="l-clear" type="button">全部清空</button>
+        </div>
+        <div class="hint" id="l-info">已加 0 层</div>
+      </div>
+      <div class="sec">
+        <div class="row"><span>素材颜色</span><select id="map_cm"><option value="auto" selected>自动（按原素材的明暗着色）</option><option value="keep">保留我的颜色</option></select><span></span></div>
+        <div class="hint">会把你的地图放到 PSD 里原地图的位置，整个图标按原 PSD 的流程（图层样式、打光层、调色）重新渲染；同时给出“仅地图”。</div>
+      </div>
+      <div class="sec exportbox" data-tab="map"></div>
+      <button class="go" id="go-map">一键处理</button>
+    </div>
+    <div class="out" id="out-map"><div class="empty">结果会显示在这里</div></div>
+  </section>
+
+  <!-- ============ emblems ============ -->
+  <section class="page" id="p-emb">
+    <div>
+      <div class="sec">
+        <h3>标志素材</h3>
+        <label class="drop wide" data-key="embimg"><span class="x" title="移除">×</span>
+          <input type="file" accept="image/*">
+          <span class="lbl"><b>标志 / 徽章</b><br>透明 PNG 最好；白底会自动去底</span><span class="paste" contenteditable="true" inputmode="none">长按粘贴或点选图片</span></label>
+        <div class="chips2" data-for="embimg"><span class="hint">示例：</span><span class="chip" data-src="/testimg/un">联合国</span><span class="chip" data-src="/testimg/peace">反战</span><span class="chip" data-src="/testimg/gop">共和党</span></div>
+      </div>
+      <div class="sec"><h3>风格（来自你的 PSD）</h3><div class="gal" id="gal-emb"></div><div class="hint" id="note-emb"></div></div>
+      <div class="sec">
+        <div class="row"><span>素材颜色</span><select id="emb_cm"><option value="auto" selected>自动（按原素材的明暗着色）</option><option value="keep">保留我的颜色</option></select><span></span></div>
+      </div>
+      <div class="sec exportbox" data-tab="emb"></div>
+      <button class="go" id="go-emb">一键处理</button>
+    </div>
+    <div class="out" id="out-emb"><div class="empty">结果会显示在这里</div></div>
+  </section>
+
+  <!-- ============ glowing emblem (Mute 2026 recipe) ============ -->
+  <section class="page" id="p-glow">
+    <div>
+      <div class="sec">
+        <h3>发光标志素材（人物背后白热发光徽章 · Mute 2026 配方）</h3>
+        <label class="drop wide" data-key="glowimg"><span class="x" title="移除">×</span>
+          <input type="file" accept="image/*">
+          <span class="lbl"><b>标志 / 徽章 / 纹章</b><br>透明 PNG 最好；白底或黑底 Logo 会自动去底</span><span class="paste" contenteditable="true" inputmode="none">长按粘贴或点选图片</span></label>
+        <div class="chips2" data-for="glowimg"><span class="hint">示例：</span><span class="chip" data-src="/testimg/un">联合国</span><span class="chip" data-src="/testimg/peace">反战</span><span class="chip" data-src="/testimg/gop">共和党</span></div>
+      </div>
+
+      <div class="sec">
+        <h3>发光配色预设</h3>
+        <div class="glow-presets" id="glow-presets">
+          <button type="button" class="glow-pre on" data-preset="orange"><span class="glow-dot" style="background:#F46610;color:#F85206"></span>炽橙 · Mute原厂</button>
+          <button type="button" class="glow-pre" data-preset="red"><span class="glow-dot" style="background:#E12018;color:#D2100C"></span>赤红 · 革命</button>
+          <button type="button" class="glow-pre" data-preset="gold"><span class="glow-dot" style="background:#F5B018;color:#E8860A"></span>帝王金</button>
+          <button type="button" class="glow-pre" data-preset="cyan"><span class="glow-dot" style="background:#1CB9F5;color:#0C84F0"></span>冷战雷达青</button>
+          <button type="button" class="glow-pre" data-preset="green"><span class="glow-dot" style="background:#2AD644;color:#12B030"></span>核磷绿</button>
+          <button type="button" class="glow-pre" data-preset="purple"><span class="glow-dot" style="background:#C038F0;color:#8C18D8"></span>神秘紫</button>
+        </div>
+        <div class="glow-colors">
+          <label><span>白热核心</span><input type="color" id="gl_core" value="#FFFCEF"></label>
+          <label><span>边缘内光</span><input type="color" id="gl_inner" value="#F46610"></label>
+          <label><span>外发光晕</span><input type="color" id="gl_outer" value="#F85206"></label>
+        </div>
+        <div class="hint" style="margin-top:6px">复刻 Photoshop 原厂三件套：颜色叠加（暖白核） + 内发光（源：边缘） + 外发光（滤色柔和光晕）。</div>
+      </div>
+
+      <div class="sec">
+        <h3>光晕与画布参数</h3>
+        <div class="row"><span>输出画布</span><select id="gl_canvas"><option value="120" selected>120×120（TNO 图标标准）</option><option value="240">240×240（2倍高清素材）</option><option value="512">512×512（大图素材）</option><option value="source">保留原图尺寸（自动补留白）</option></select><span></span></div>
+        <div class="row"><span>去底模式</span><select id="gl_alpha"><option value="auto" selected>自动（透明图直用，纯色底自动去底）</option><option value="dark_on_light">白底暗图去底</option><option value="light_on_dark">黑底亮图去底</option></select><span></span></div>
+        <div class="row"><span>内发光大小</span><input type="range" id="gl_in_sz" min="0" max="14" step="0.5" value="4"><span class="v" id="gl_in_sz-v">4</span></div>
+        <div class="row"><span>内发光强度</span><input type="range" id="gl_in_op" min="0" max="100" step="1" value="70"><span class="v" id="gl_in_op-v">70</span></div>
+        <div class="row"><span>外发光大小</span><input type="range" id="gl_out_sz" min="0" max="20" step="0.5" value="8"><span class="v" id="gl_out_sz-v">8</span></div>
+        <div class="row"><span>外发光强度</span><input type="range" id="gl_out_op" min="0" max="100" step="1" value="95"><span class="v" id="gl_out_op-v">95</span></div>
+        <div class="row"><span>外发光范围</span><input type="range" id="gl_out_rng" min="20" max="100" step="1" value="49"><span class="v" id="gl_out_rng-v">49</span></div>
+        <div class="row"><span>透明留白</span><input type="range" id="gl_pad" min="0" max="36" step="1" value="16"><span class="v" id="gl_pad-v">16</span></div>
+        <label class="chk"><input id="gl_autoscale" type="checkbox" checked>按画布大小等比缩放光晕半径（120px 基准）</label>
+        <label class="chk"><input id="gl_darkbg" type="checkbox" checked>暗底预览（模拟 TNO 图标深色背景，导出仍为纯透明 PNG）</label>
+      </div>
+
+      <div class="sec exportbox" data-tab="glow"></div>
+      <button class="go" id="go-glow">一键渲染发光标志</button>
+    </div>
+    <div class="out dark-bg" id="out-glow"><div class="empty">上传标志或点左侧“示例”一键渲染发光效果</div></div>
+  </section>
+
+
+  <!-- ============ objects ============ -->
+  <section class="page" id="p-obj">
+    <div>
+      <div class="sec">
+        <h3>物体素材</h3>
+        <label class="drop wide" data-key="objimg"><span class="x" title="移除">×</span>
+          <input type="file" accept="image/*">
+          <span class="lbl"><b>任何物体</b><br>枪、工具、器物、建筑……黑白或彩色都行；透明 PNG 最好，纯色底会自动去底</span><span class="paste" contenteditable="true" inputmode="none">长按粘贴或点选图片</span></label>
+        <div class="chips2" data-for="objimg"><span class="hint">示例：</span><span class="chip" data-src="/testimg/house">房子</span><span class="chip" data-src="/testimg/gop">共和党大象</span><span class="chip" data-src="/testimg/un">联合国</span><span class="chip" data-src="/testimg/peace">反战</span></div>
+      </div>
+      <div class="sec"><h3>物体样式（来自你的物体 PSD）</h3><div class="gal" id="gal-obj"></div>
+        <div class="hint">这几个 PSD 的物体是同一套做法：灰色物体 + 正片叠底黑色外发光 + 渐变 + 1px 浮雕（有的加投影 / 内阴影），上面剪贴黑色柔边笔刷画的暗部和白色叠加画的亮部，再剪贴亮度/对比度、曝光度。<b>这里输出的物体不带任何调色</b>；要上色，把结果拿到“调色 · 打光”页，用“现成预设”模式。</div>
+      </div>
+      <div class="sec">
+        <h3>分层（把物体的一部分复制成上面的一层）</h3>
+        <div class="hint">在下面的图上一下一下点，把想抬起来的部分圈住，再点“完成这一层”。圈出来的部分会复制成一个新图层叠在物体上面，带同一套图层样式：自己的外发光压暗下面那层，自己的浮雕边。可以加很多层，后加的在更上面。</div>
+        <div class="lcwrap"><canvas id="oc" style="width:100%;max-width:440px;display:block;border-radius:8px;touch-action:none;cursor:crosshair;background:repeating-conic-gradient(#3a3631 0 25%, #2e2b27 0 50%) 0 0/16px 16px" hidden></canvas><div class="hint" id="oc-empty">先在上面上传或粘贴物体</div></div>
+        <div class="actions">
+          <button class="btn" id="o-done" type="button">完成这一层</button>
+          <button class="btn" id="o-undo" type="button">撤销一个点</button>
+          <button class="btn" id="o-del" type="button">删掉最后一层</button>
+          <button class="btn" id="o-clear" type="button">全部清空</button>
+        </div>
+        <div class="hint" id="o-info">已加 0 层</div>
+        <div class="row" style="margin-top:8px"><span>自动分层</span><select id="o_auto"><option value="0" selected>不用（只用我圈的）</option><option value="1">自动加 1 层</option><option value="2">自动加 2 层</option><option value="3">自动加 3 层</option></select><span></span></div>
+        <div class="hint">自动分层按明暗把物体分块，亮的部分在上面。图形、标志类效果好；照片类不一定准，建议自己圈。</div>
+      </div>
+      <div class="sec">
+        <h3>参数</h3>
+        <div class="row"><span>画布</span><select id="o_canvas"><option value="124x110" selected>124×110</option><option value="120x120">120×120</option><option value="98x90">98×90</option></select><span></span></div>
+        <div class="row"><span>大小</span><input type="range" id="o_size" min="0.4" max="1.3" step="0.05" value="1"><span class="v" id="o_size-v">1</span></div>
+        <div class="row"><span>素材</span><select id="obj_cm"><option value="bw" selected>转成黑白（PSD 的做法）</option><option value="auto">黑白 + 明暗对齐原物体</option><option value="keep">保留我的颜色</option></select><span></span></div>
+        <div class="row"><span>光从哪来</span><select id="o_light"><option value="210" selected>左上</option><option value="180">正左</option><option value="270">正上</option><option value="330">右上</option><option value="0">正右</option></select><span></span></div>
+        <div class="row"><span>亮面</span><input type="range" id="o_hl" min="0" max="2" step="0.05" value="1"><span class="v" id="o_hl-v">1</span></div>
+        <div class="row"><span>暗边</span><input type="range" id="o_sh" min="0" max="2" step="0.05" value="1"><span class="v" id="o_sh-v">1</span></div>
+        <div class="row"><span>底部压暗</span><input type="range" id="o_bottom" min="0" max="2" step="0.05" value="1"><span class="v" id="o_bottom-v">1</span></div>
+        <div class="hint">亮面 / 暗边 / 底部压暗 = PSD 里剪贴在物体上的手绘笔刷层，这里按物体形状自动画。都拉到 0 就是只有图层样式。</div>
+      </div>
+      <div class="sec exportbox" data-tab="obj"></div>
+      <button class="go" id="go-obj">一键处理</button>
+    </div>
+    <div class="out" id="out-obj"><div class="empty">结果会显示在这里</div></div>
+  </section>
+
+  <!-- ============ raw effect library ============ -->
+  <section class="page" id="p-fx" style="grid-template-columns:1fr">
+    <div>
+      <div class="sec">
+        <h3>云雾 · 烟 · 光 · 火 成品素材（PSD 里处理完的最终效果）</h3>
+        <div class="hint">每个都是这个效果在原 PSD 里最终呈现的样子：它自己的模糊、蒙版、不透明度、图层样式，压在它上面的颜色层、打光层，还有整张图标的调色，全部合成好之后单独截出来的透明 PNG，尺寸就是它在图标里的大小。标“正常”的直接贴上去就是原效果；标“叠加 / 强光 / 颜色…”的是打光层，贴上去把图层模式设成同样的模式就和原图一样（不透明度已经算进去了，用 100%）。</div>
+        <div class="hint" style="margin-top:6px">注意：透明底的白烟、白光在手机相册的白色背景上看起来会像空白，其实内容在。有几个（锥形光束、纳赫蒂格尔的火、几块彩色光）在原 PSD 里是隐藏图层，这里按那张图标的调色把它们当成打开的效果渲染出来。</div>
+        <div class="actions" style="margin:10px 0">
+          <span class="seg" style="margin:0"><label><input type="radio" name="rawbg" value="dark" checked><span>深色底预览</span></label><label><input type="radio" name="rawbg" value="check"><span>棋盘格</span></label><label><input type="radio" name="rawbg" value="light"><span>浅色底</span></label></span>
+          <button class="btn" id="raw-zip-sel" type="button">打包保存所选（0）</button>
+          <button class="btn" id="raw-zip-all" type="button">全部打包保存（zip）</button>
+          <button class="btn" id="raw-clear" type="button">清除选择</button>
+        </div>
+        <div id="raw-lib"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ lettering ============ -->
+  <section class="page" id="p-txt">
+    <div>
+      <div class="sec">
+        <h3>文字</h3>
+        <textarea id="t_text" rows="2" style="width:100%;background:#23211e;color:var(--text);border:1px solid var(--line);border-radius:8px;padding:8px;font-size:16px">大東亞</textarea>
+        <div class="hint">回车换行。竖排时每一行是一列（从右往左）。</div>
+        <div class="seg" style="margin-top:8px">
+          <label><input type="radio" name="t_dir" value="v" checked><span>竖排</span></label>
+          <label><input type="radio" name="t_dir" value="h"><span>横排</span></label>
+        </div>
+      </div>
+      <div class="sec">
+        <h3>字体（免费，可商用；上面是适中粗细，最下面是特粗）</h3>
+        <select id="t_font" style="width:100%"></select>
+        <div style="margin-top:8px;padding:8px;border-radius:8px;background:#23211e;text-align:center"><canvas id="t_prev" style="max-width:100%;max-height:200px;width:auto;height:auto"></canvas></div>
+      </div>
+      <div class="sec">
+        <h3>风格（来自你的 PSD）</h3><div class="gal" id="gal-txt"></div>
+        <div class="row"><span>字大小</span><input type="range" id="t_size" min="0.5" max="2.5" step="0.05" value="1"><span class="v" id="t_size-v">1</span></div>
+        <div class="row"><span>笔画加粗</span><input type="range" id="t_bold" min="0" max="0.1" step="0.005" value="0.02"><span class="v" id="t_bold-v">0.02</span></div>
+        <div class="row"><span>横画加粗</span><input type="range" id="t_vbold" min="0" max="0.12" step="0.005" value="0.03"><span class="v" id="t_vbold-v">0.03</span></div>
+        <div class="row"><span>横向拉宽</span><input type="range" id="t_stretch" min="0.7" max="1.8" step="0.05" value="1.3"><span class="v" id="t_stretch-v">1.3</span></div>
+        <div class="row"><span>位置</span><select id="t_pos"><option value="orig" selected>原位置（PSD 里的位置）</option><option value="center">居中</option></select><span></span></div>
+        <h3 style="margin-top:14px">明暗（上亮下暗，默认 = 原字的明暗曲线）</h3>
+        <div class="row"><span>顶部亮度</span><input type="range" id="t_gtop" min="0" max="1" step="0.02" value="0.62"><span class="v" id="t_gtop-v">0.62</span></div>
+        <div class="row"><span>底部亮度</span><input type="range" id="t_gbot" min="0" max="1" step="0.01" value="0.21"><span class="v" id="t_gbot-v">0.21</span></div>
+        <div class="row"><span>渐变中点</span><input type="range" id="t_gmid" min="0.1" max="0.9" step="0.05" value="0.5"><span class="v" id="t_gmid-v">0.5</span></div>
+        <div class="row"><span>金属颗粒质感</span><input type="range" id="t_grain" min="0" max="2" step="0.05" value="1"><span class="v" id="t_grain-v">1</span></div>
+        <div class="row"><span>大块做旧</span><input type="range" id="t_grunge" min="0" max="1" step="0.05" value="0"><span class="v" id="t_grunge-v">0</span></div>
+        <div class="row"><span>文字底色</span><select id="t_cm"><option value="gradient" selected>原字的明暗曲线（推荐）</option><option value="keep">纯白（不加渐变）</option></select><span></span></div>
+        <div class="hint">明暗曲线和颗粒取自原 PSD：上亮下暗，横向拉宽默认 1.3 倍。顶部/底部亮度调整两端；“渐变中点”越小，变暗越早。颗粒强度 1 表示原始采样强度；颗粒和橙色打光会跟随文字位置。原稿文字已栅格化，新输入文字的字形由所选字体决定。</div>
+      </div>
+      <div class="sec exportbox" data-tab="txt"></div>
+      <button class="go" id="go-txt">一键处理</button>
+    </div>
+    <div class="out" id="out-txt"><div class="empty">结果会显示在这里</div></div>
+  </section>
+
+  <!-- ============ posters ============ -->
+  <section class="page" id="p-pst">
+    <div>
+      <div class="sec">
+        <h3>用哪几个海报位置（可以只用 1 个）</h3>
+        <div class="sizes" id="pst_use" style="margin-bottom:10px"><label><input type="checkbox" value="0" checked>1 右（最前）</label><label><input type="checkbox" value="1" checked>2 中下</label><label><input type="checkbox" value="2" checked>3 中上（斜放）</label><label><input type="checkbox" value="3" checked>4 左</label><label><input type="checkbox" value="4" checked>5 后（半透明）</label></div>
+        <h3>海报图片（传在哪个位置就用在哪个位置）</h3>
+        <div class="drops5"><label class="drop" data-key="pst0"><span class="x" title="移除">×</span><input type="file" accept="image/*"><span class="lbl"><b>海报 1</b><br>右（最前）</span><span class="paste" contenteditable="true" inputmode="none">长按粘贴或点选图片</span></label><label class="drop" data-key="pst1"><span class="x" title="移除">×</span><input type="file" accept="image/*"><span class="lbl"><b>海报 2</b><br>中下</span><span class="paste" contenteditable="true" inputmode="none">长按粘贴或点选图片</span></label><label class="drop" data-key="pst2"><span class="x" title="移除">×</span><input type="file" accept="image/*"><span class="lbl"><b>海报 3</b><br>中上（斜放）</span><span class="paste" contenteditable="true" inputmode="none">长按粘贴或点选图片</span></label><label class="drop" data-key="pst3"><span class="x" title="移除">×</span><input type="file" accept="image/*"><span class="lbl"><b>海报 4</b><br>左</span><span class="paste" contenteditable="true" inputmode="none">长按粘贴或点选图片</span></label><label class="drop" data-key="pst4"><span class="x" title="移除">×</span><input type="file" accept="image/*"><span class="lbl"><b>海报 5</b><br>后（半透明）</span><span class="paste" contenteditable="true" inputmode="none">长按粘贴或点选图片</span></label></div>
+        <div class="hint">打开的位置如果没传图，会按顺序重复用你传的图。图片会裁成原海报的比例铺满；透明图会印在旧纸上。</div>
+        <div class="chips2" data-for="pst0"><span class="hint">示例：</span><span class="chip" data-src="/testimg/bw_portrait">黑白人像</span><span class="chip" data-src="/testimg/un">联合国</span><span class="chip" data-src="/testimg/peace">反战</span></div>
+      </div>
+      <div class="sec"><h3>风格（来自你的 PSD）</h3><div class="gal" id="gal-pst"></div>
+        <div class="seg" style="margin-top:8px">
+          <label><input type="radio" name="pst_mode" value="wall" checked><span>海报墙（5 个位置，带烟雾遮罩）</span></label>
+          <label><input type="radio" name="pst_mode" value="single"><span>单张大海报</span></label>
+        </div>
+        <div class="row"><span>海报间阴影</span><input type="range" id="pst_sep" min="0" max="1.5" step="0.05" value="1"><span class="v" id="pst_sep-v">1</span></div>
+        <div class="hint" style="margin-top:-4px">0 = PSD 原样（外发光从烟雾蒙版后的海报算，很淡）；1 = 按整张纸算、边缘加深，海报之间有明显的黑色间隔。</div>
+        <label class="chk"><input type="checkbox" id="pst_back">海报不满 5 张时，也显示后面的圆章和花环（PSD 原有，被海报挡着）</label>
+        <label class="chk"><input type="checkbox" id="pst_withline">同时换上“线条”页里的线（没传/没画就用原线）</label>
+        <div class="hint">做法照 PSD：每张海报 5px 黑色外发光、26% 渐变、29% 做旧图案、1px 斜面，烟雾状蒙版让海报溶进黑底；整组再过曝光 / 亮度对比度 / 色相饱和度。</div>
+      </div>
+      <div class="sec exportbox" data-tab="pst"></div>
+      <button class="go" id="go-pst">一键处理</button>
+    </div>
+    <div class="out" id="out-pst"><div class="empty">结果会显示在这里</div></div>
+  </section>
+
+  <!-- ============ lines ============ -->
+  <section class="page" id="p-line">
+    <div>
+      <div class="sec">
+        <h3>线条（手画，或上传一张线 / 走势图）</h3>
+        <canvas id="lpad" width="660" height="306"></canvas>
+        <div class="actions" style="margin-top:8px"><button class="btn" id="l_rand">随机走势</button><button class="btn" id="l_up">上涨走势</button><button class="btn" id="l_down">下跌走势</button><button class="btn" id="l_clear">清空</button></div>
+        <div class="hint">手指 / 鼠标从左往右画一条线。也可以在下面上传图片（上传的优先）。</div>
+        <label class="drop wide" data-key="lineimg" style="margin-top:8px"><span class="x" title="移除">×</span>
+          <input type="file" accept="image/*">
+          <span class="lbl"><b>线条图片</b><br>白底黑线 / 透明底都行，颜色不重要</span><span class="paste" contenteditable="true" inputmode="none">长按粘贴或点选图片</span></label>
+      </div>
+      <div class="sec"><h3>风格（来自你的 PSD）</h3><div class="gal" id="gal-line"></div>
+        <div class="row"><span>线宽</span><input type="range" id="l_width" min="0.5" max="2.5" step="0.05" value="1"><span class="v" id="l_width-v">1</span></div>
+        <div class="row"><span>铺放</span><select id="l_fit"><option value="stretch" selected>拉伸铺满原线的范围</option><option value="keep">保持比例居中</option></select><span></span></div>
+        <label class="chk"><input type="checkbox" id="line_withpst">同时换上“海报”页里的海报（位置、阴影按海报页的设置）</label>
+        <div class="hint">线宽 1 = 原线的粗细（约 2.4 像素）。外发光沿线条四周贴合扩散，沿用原稿的黑色外发光；已去除偏移投影和地面影子副本，保留原有做旧、渐变和斜面。</div>
+      </div>
+      <div class="sec exportbox" data-tab="line"></div>
+      <button class="go" id="go-line">一键处理</button>
+    </div>
+    <div class="out" id="out-line"><div class="empty">结果会显示在这里</div></div>
+  </section>
+  <!-- ============ PNG-reference renderers ============ -->
+  <section class="page" id="p-ref">
+    <div>
+      <div class="sec">
+        <h3>按你提供的 PNG 还原</h3>
+        <div class="row"><span>渲染功能</span><select id="r_kind"><option value="banners">图一 · 左侧双挂旗</option><option value="outline">图二 · 地图外描边</option><option value="laser">图二 · 红色激光网</option><option value="outline_laser">地图外描边 + 激光网</option></select><span></span></div>
+        <div class="row"><span>画布</span><select id="r_canvas"><option value="source">跟随原图（尺寸、位置不变）</option><option value="120x120">120 × 120</option><option value="124x110">124 × 110</option><option value="256x256">256 × 256</option></select><span></span></div>
+        <img id="r_reference" src="img/reference/reference_banners.png" alt="原始 PNG 参考" style="width:100px;height:100px;object-fit:contain;background:white;border-radius:6px">
+      </div>
+      <div class="sec" id="r_banners">
+        <h3>两面挂旗的图案</h3>
+        <div class="drops">
+          <label class="drop" data-key="refa"><span class="x" title="移除">×</span><input type="file" accept="image/*"><span class="lbl"><b>第一面图案</b><br>留空使用 H 字示例</span><span class="paste" contenteditable="true" inputmode="none">长按粘贴或点选图片</span></label>
+          <label class="drop" data-key="refb"><span class="x" title="移除">×</span><input type="file" accept="image/*"><span class="lbl"><b>第二面图案</b><br>只上传一张时，两面共用</span><span class="paste" contenteditable="true" inputmode="none">长按粘贴或点选图片</span></label>
+        </div>
+        <div class="chips" data-for="refa"></div>
+        <div class="row"><span>图案用法</span><select id="r_content"><option value="emblem">徽记置于旗面中央</option><option value="flag">图案铺满整面旗</option></select><span></span></div>
+        <div class="row"><span>挂旗大小</span><input type="range" id="r_bsize" min="0.5" max="1.8" step="0.05" value="1"><span class="v" id="r_bsize-v">1</span></div>
+        <div class="row"><span>水平位置</span><input type="range" id="r_bx" min="0.15" max="0.85" step="0.01" value="0.32"><span class="v" id="r_bx-v">0.32</span></div>
+        <div class="row"><span>垂直位置</span><input type="range" id="r_by" min="0.25" max="0.75" step="0.01" value="0.44"><span class="v" id="r_by-v">0.44</span></div>
+        <div class="row"><span>暖铜色</span><input type="range" id="r_warm" min="0" max="1" step="0.05" value="0.45"><span class="v" id="r_warm-v">0.45</span></div>
+        <div class="row"><span>做旧</span><input type="range" id="r_wear" min="0" max="1" step="0.05" value="0.4"><span class="v" id="r_wear-v">0.4</span></div>
+      </div>
+      <div class="sec">
+        <h3 id="r_input_title">底图（可选，挂旗叠在上面）</h3>
+        <label class="drop wide" data-key="refimage"><span class="x" title="移除">×</span><input type="file" accept="image/*"><span class="lbl"><b>底图 / 地图轮廓</b><br>透明 PNG 最好，白底轮廓也可</span><span class="paste" contenteditable="true" inputmode="none">长按粘贴或点选图片</span></label>
+        <div class="chips2"><span class="chip" id="r_demo_map">使用示例地图</span><span class="chip" id="r_clear_base">移除底图</span></div>
+        <div class="hint" id="r_input_hint">不传底图时生成透明双挂旗，可另行叠加。</div>
+      </div>
+      <div class="sec" id="r_map" hidden>
+        <div class="hint">边框随每次上传的版图尺寸和范围生成，不使用固定模板。可单独保存边框与外发光，不含地图。</div>
+        <label class="chk"><input type="checkbox" id="r_darken">额外压暗地图（可选）</label>
+        <div id="r_rim_row">
+          <div class="row"><span>框的形状</span><select id="r_frame_shape"><option value="contour">跟随版图外轮廓</option><option value="box">按版图范围包围（矩形）</option></select><span></span></div>
+          <div class="row"><span>框与地图间距</span><input type="range" id="r_gap" min="0" max="12" step="0.5" value="0"><span class="v" id="r_gap-v">0</span></div>
+          <div class="row"><span>金属边沿宽度</span><input type="range" id="r_width" min="0.35" max="12" step="0.05" value="2.4"><span class="v" id="r_width-v">2.4</span></div>
+          <div class="row"><span>金属边沿亮度</span><input type="range" id="r_brightness" min="0" max="1" step="0.05" value="0.85"><span class="v" id="r_brightness-v">0.85</span></div>
+          <div class="row"><span>外发光范围</span><input type="range" id="r_glow_size" min="0" max="24" step="0.5" value="4"><span class="v" id="r_glow_size-v">4</span></div>
+          <div class="row"><span>外发光强度</span><input type="range" id="r_glow_opacity" min="0" max="1" step="0.01" value="0.92"><span class="v" id="r_glow_opacity-v">0.92</span></div>
+          <label class="chk"><input type="checkbox" id="r_auto_pad">贴边时补足透明留边，地图不缩放</label>
+          <div class="hint">默认与上传画布完全同尺寸，图形不缩放。暗金属边沿贴合图形；外发光从完整外轮廓向四周扩散，无投影偏移。贴边发光会被画布裁切；确需补边时再开启透明留边。</div>
+          <div class="row"><span>轮廓来源</span><select id="r_edge_source"><option value="auto">识别图形，排除已有黑色光晕</option><option value="alpha">按上传图片的透明轮廓</option><option value="visible">可见材质边缘</option></select><span></span></div>
+        </div>
+      </div>
+      <div class="sec" id="r_laser" hidden>
+        <h3>激光网</h3>
+        <div class="row"><span>网格密度</span><input type="range" id="r_density" min="5" max="24" step="1" value="12"><span class="v" id="r_density-v">12</span></div>
+        <div class="row"><span>激光亮度</span><input type="range" id="r_energy" min="0" max="2" step="0.05" value="1"><span class="v" id="r_energy-v">1</span></div>
+        <div class="row"><span>亮区水平</span><input type="range" id="r_hotx" min="0.1" max="0.9" step="0.01" value="0.56"><span class="v" id="r_hotx-v">0.56</span></div>
+        <div class="row"><span>亮区垂直</span><input type="range" id="r_hoty" min="0.1" max="0.9" step="0.01" value="0.56"><span class="v" id="r_hoty-v">0.56</span></div>
+        <label class="chk"><input type="checkbox" id="r_clip" checked>网线限制在地图内，光晕可溢出边缘</label>
+      </div>
+      <div class="sec exportbox" data-tab="ref"></div>
+      <button class="go" id="go-ref">一键处理</button>
+    </div>
+    <div class="out" id="out-ref"><div class="empty">结果会显示在这里；同时提供透明效果层下载</div></div>
+  </section>
+  <!-- ============ grades ============ -->
+  <section class="page" id="p-grade">
+    <div>
+      <div class="sec">
+        <h3>黑白图</h3>
+        <label class="drop wide" data-key="gradeimg"><span class="x" title="移除">×</span>
+          <input type="file" accept="image/*">
+          <span class="lbl"><b>做好的黑白图标</b><br>任意尺寸（打光层会按图片大小拉伸）</span><span class="paste" contenteditable="true" inputmode="none">长按粘贴或点选图片</span></label>
+        <div class="chips2" data-for="gradeimg"><span class="hint">示例：</span><span class="chip" data-src="/testimg/bw_portrait">黑白人像</span></div>
+        <label class="chk"><input type="checkbox" id="to_bw" checked>先转成黑白（彩色图也能用）</label>
+      </div>
+      <div class="sec">
+        <h3>模式</h3>
+        <div class="seg">
+          <label><input type="radio" name="gmode" value="multi" checked><span>现在的模式（多选对比）</span></label>
+          <label><input type="radio" name="gmode" value="preset"><span>现成预设（单选 + 强度）</span></label>
+        </div>
+      </div>
+      <div class="sec" id="gbox-preset" hidden>
+        <h3>现成预设（各 PSD 最顶上的调色 · 打光）</h3>
+        <div class="gal" id="gal-gpre"></div>
+        <div class="row" style="margin-top:8px"><span>强度</span><input type="range" id="g_pstr" min="0" max="1.5" step="0.05" value="1"><span class="v" id="g_pstr-v">1</span></div>
+        <div class="hint">每一套 = 那个 PSD 最顶上那一摞层原样读出来的：叠加色层、颜色查找、照片滤镜、色相饱和度、亮度对比度、曝光度。点哪套用哪套，强度 1 = 和 PSD 一样。</div>
+      </div>
+      <div class="sec" id="gbox-multi">
+        <h3>调色预设（可多选，每个可调强度）</h3>
+        <div class="hint" style="margin-bottom:6px"><a href="#" id="gsel-all" style="color:var(--accent2)">全选</a> · <a href="#" id="gsel-none" style="color:var(--accent2)">全不选</a></div>
+        <div id="glist"></div>
+        <div class="hint">“打光层”= PSD 里手绘的叠加/强光层 + 颜色查找等；只用“整体调色”更稳。</div>
+      </div>
+      <button class="go" id="go-grade">一键处理</button>
+    </div>
+    <div class="out" id="out-grade"><div class="empty">结果会显示在这里</div></div>
+  </section>
+</main>
+<div class="toast" id="toast"></div>
+
+<template id="exporttpl">
+  <h3>导出尺寸</h3>
+  <div class="sizes">
+    <label><input type="checkbox" value="100" checked disabled>原尺寸</label>
+    <label><input type="checkbox" value="90">小 10%</label>
+    <label><input type="checkbox" value="80">小 20%</label>
+    <label><input type="checkbox" value="70">小 30%</label>
+    <label><input type="checkbox" value="60">小 40%</label>
+  </div>
+  <div class="row"><span>缩小方式</span>
+    <select class="method">
+      <option value="dpid" selected>DPID 保细节（推荐）</option>
+      <option value="area">面积平均 + 轻锐化</option>
+      <option value="lanczos">Lanczos（最锐，可能有白边）</option>
+    </select><span></span></div>
+</template>
+
+<script>
+const files = {};
+const $ = s => document.querySelector(s);
+const curTab = () => document.querySelector('.tab.on').dataset.p;
+function toast(t) { const el = $('#toast'); el.textContent = t; el.classList.add('on'); clearTimeout(el._t); el._t = setTimeout(() => el.classList.remove('on'), 1800); }
+
+// tabs
+document.querySelectorAll('.tab').forEach(t => t.onclick = () => {
+  if(t.dataset.p==='portrait'){const frame=$('#p-portrait iframe');if(!frame.hasAttribute('src'))frame.src=frame.dataset.src;}
+  if(t.dataset.p==='txt'){const font=$('#remoteFonts');if(!font.href)font.href=font.dataset.src;}
+  $('#toolPicker').value=t.dataset.p;
+  $('#quickFlag').textContent=t.dataset.p==='i121'?'挂旗工具':'单面旗帜';
+  document.querySelectorAll('.tab').forEach(x => x.classList.toggle('on', x === t));
+  document.querySelectorAll('.page').forEach(p => p.classList.toggle('on', p.id === 'p-' + t.dataset.p));
+});
+
+const allTabs=[...document.querySelectorAll('.tab')];
+for(const tab of allTabs){
+ const key=tab.dataset.p;
+ $('#toolPicker').add(new Option(tab.textContent,key,false,key==='i121'));
+ tab.tabIndex=0;tab.setAttribute('role','button');
+ tab.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();tab.click();}};
+}
+$('#toolPicker').onchange=e=>allTabs.find(tab=>tab.dataset.p===e.target.value).click();
+$('#quickFlag').onclick=()=>allTabs.find(tab=>tab.dataset.p===(curTab()==='i121'?'ref':'i121')).click();
+$('#retryBoot').onclick=()=>location.reload();
+// export boxes
+document.querySelectorAll('.exportbox').forEach(b => b.appendChild($('#exporttpl').content.cloneNode(true)));
+function exportOpts(tab) {
+  const b = document.querySelector(`.exportbox[data-tab=${tab}]`);
+  return { sizes: [...b.querySelectorAll('.sizes input:checked')].map(i => +i.value), method: b.querySelector('.method').value };
+}
+
+// drop zones (click / drag / paste)
+const setters = {}; let armed = null;
+function arm(key) { armed = key; document.querySelectorAll('.drop').forEach(z => z.classList.toggle('armed', z.dataset.key === key)); }
+document.querySelectorAll('.drop').forEach(z => {
+  const key = z.dataset.key, input = z.querySelector('input'), lbl = z.querySelector('.lbl'), orig = lbl.innerHTML;
+  const set = (f, name) => {
+    if (!f || !(f.type || '').startsWith('image/')) { toast('剪贴板里没有图片'); return; }
+    const r = new FileReader();
+    r.onload = () => { files[key] = r.result; lbl.innerHTML = `<img src="${r.result}"><span>${name || f.name || '粘贴的图片'}</span>`; z.classList.add('has'); document.dispatchEvent(new CustomEvent('fileset', { detail: key })); };
+    r.readAsDataURL(f);
+  };
+  setters[key] = set;
+  input.onchange = () => set(input.files[0]);
+  z.querySelector('.x').onclick = e => { e.preventDefault(); e.stopPropagation(); delete files[key]; document.dispatchEvent(new CustomEvent('fileset', { detail: key }));
+    input.value = ''; lbl.innerHTML = orig; z.classList.remove('has'); };
+  z.onmouseenter = () => arm(key);
+  z.ondragover = e => { e.preventDefault(); z.classList.add('hot'); };
+  z.ondragleave = () => z.classList.remove('hot');
+  z.ondrop = e => { e.preventDefault(); z.classList.remove('hot'); set(e.dataTransfer.files[0]); };
+  z.querySelector('.paste').onclick = e => { e.stopPropagation(); }; z.querySelector('.paste').onclickOld = async e => {
+    e.preventDefault(); e.stopPropagation(); arm(key);
+    try {
+      for (const it of await navigator.clipboard.read()) {
+        const t = it.types.find(x => x.startsWith('image/'));
+        if (t) { const b = await it.getType(t); return set(new File([b], '粘贴的图片.png', { type: t }), '粘贴的图片'); }
+      }
+      toast('剪贴板里没有图片');
+    } catch (err) { toast('浏览器不让直接读剪贴板：请按 ⌘V（Windows 用 Ctrl+V）粘贴'); }
+  };
+});
+function defaultTarget() {
+  if (curTab() === 'ref') return $('#r_kind').value === 'banners' ? 'refa' : 'refimage';
+  if (curTab() === 'i121') return 'i121flag';
+  if (curTab() === 'map') return 'mapimg';
+  if (curTab() === 'emb') return 'embimg';
+  if (curTab() === 'glow') return 'glowimg';
+  if (curTab() === 'obj') return 'objimg';
+  if (curTab() === 'grade') return 'gradeimg';
+  if (curTab() === 'line') return 'lineimg';
+  if (curTab() === 'pst') return ['pst0', 'pst1', 'pst2', 'pst3', 'pst4'].find(k => !files[k]) || 'pst0';
+  if (armed && armed !== 'i121flag') return armed;
+  return ['right', 'left', 'flag'].find(k => !files[k]) || 'right';
+}
+document.addEventListener('paste', e => {
+  const it = [...(e.clipboardData || {}).items || []].find(i => i.type.startsWith('image/'));
+  if (!it) return;
+  if (curTab() === 'bor') { e.preventDefault(); bormannSetFile(it.getAsFile()); return; }
+  e.preventDefault();
+  let key = armed && document.querySelector(`#p-${curTab()} .drop[data-key="${armed}"]`) ? armed : defaultTarget();
+  if (key === 'flag' && document.querySelector('input[name=fm]:checked').value !== 'custom') document.querySelector('input[name=fm][value=custom]').click();
+  setters[key](it.getAsFile(), '粘贴的图片'); arm(key);
+  toast('已粘贴到：' + ({ right: '右侧人物', left: '左侧人物', flag: '旗帜', i121flag: '旗帜', mapimg: '地图', embimg: '标志', glowimg: '发光标志', objimg: '物体', fximg: '底图', gradeimg: '黑白图', lineimg: '线条',refa:'第一面挂旗',refb:'第二面挂旗',refimage:'底图 / 地图', pst0: '海报 1', pst1: '海报 2', pst2: '海报 3', pst3: '海报 4', pst4: '海报 5' }[key]));
+});
+
+// sample flags
+fetch('/api/samples').then(r => r.json()).then(list => document.querySelectorAll('.chips').forEach(box => {
+  list.forEach(s => { const c = document.createElement('span'); c.className = 'chip'; c.textContent = s.name;
+    c.tabIndex=0;c.setAttribute('role','button');c.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();c.click();}};
+    c.onclick = async () => { let b;try{const res=await fetch('/sample/' + s.id);if(!res.ok)throw Error();b=await res.blob();}catch{toast('示例加载失败，可直接选择本机图片');return;}
+      box.querySelectorAll('.chip').forEach(el=>el.classList.toggle('active',el===c));
+      setters[box.dataset.for](new File([b], s.name + '.png', { type: 'image/png' })); };
+    box.appendChild(c); });
+}));
+
+// sliders + toggles
+document.querySelectorAll('input[type=range]').forEach(el => { const v = $('#' + el.id + '-v'); if (v) el.oninput = () => v.textContent = el.value; });
+const flagMode = () => document.querySelector('input[name=fm]:checked').value;
+document.querySelectorAll('input[name=fm]').forEach(r => r.onchange = () => $('#susflagbox').style.display = flagMode() === 'custom' ? '' : 'none');
+function syncPortraitLight() {
+  const yes=!!(files.right || files.left); $('#light').disabled=!yes;
+  $('#light_hint').textContent=yes ? '只影响人像面部明暗，0 为原效果。生成过结果后，松开滑块会自动更新。' : '先上传人像后可用；这项不会改变旗帜。旗帜明暗请调“明暗强度”。';
+}
+document.addEventListener('fileset',syncPortraitLight);
+function refreshSusResult() { if ($('#out-sus img') && !$('#go-sus').disabled) $('#go-sus').click(); }
+$('#light').addEventListener('change',refreshSusResult);
+$('#s_template').onchange=()=>{
+  const k=$('#s_template').value,p=$('#s_template_preview');p.style.display=k==='original'?'none':'';
+  if(k!=='original')p.src='img/cloth/'+k+'.png';
+  if(files.flag && flagMode()==='custom')refreshSusResult();
+};
+document.querySelectorAll('input[name=hlmode]').forEach(r => r.onchange = () =>
+  $('#hlbox').style.display = document.querySelector('input[name=hlmode]:checked').value === 'custom' ? '' : 'none');
+
+// status
+async function status() {
+  try {
+    const s = await (await fetch('/api/status')).json();
+    $('#status').innerHTML = (s.lan ? `手机（同一 Wi-Fi）打开：<b>${s.lan}</b> · ` : '') + `输出到 ${s.out}`;
+  } catch (e) { $('#status').textContent = '连不上后台，请重新运行启动脚本'; }
+}
+status();
+
+function card(title, src, cls, name, downloadSrc = src) {
+  return `<div class="card ${cls}"><div class="t"><span>${title}</span>${name ? `<button type="button" class="btn png-save" data-filename="${name}" data-png="${downloadSrc}">保存原尺寸 PNG</button>` : ''}</div><img src="${src}"></div>`;
+}
+
+async function run(kind, payload, out, btn) {
+  btn.disabled = true; const label = btn.textContent;
+  btn.innerHTML = '<span class="spin"></span>处理中…';
+  try {
+    const r = await fetch('/api/' + kind, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(payload) });
+    const j = await r.json();
+    if (!r.ok) throw new Error(j.error || r.statusText);
+    let h = '';
+    (j.notes || []).forEach(n => h += `<div class="msg note">${n}</div>`);
+    if(kind==='reference'&&j.geometry?.input_size) h += `<div class="msg note">上传版图 ${j.geometry.input_size.join('×')} · 边框画布 ${j.geometry.output_size.join('×')} · 地图保持原大小</div>`;
+    const frame=kind==='reference'?(j.layers||[]).find(layer=>layer.is_frame):null;
+    h += '<div class="res">';
+    if(frame) h += card(`金属外框＋外发光 · ${frame.size} · 无地图`,frame.img,'big',frame.file);
+    else h += card(`${kind === 'reference' || kind === 'bormann' ? '完整成品' : (kind === 'glow_emblem' ? '发光标志' : '图标')} · 原尺寸 ${j.size}（仅在页面放大显示）`, j.icon, 'big', kind === 'reference' || kind === 'bormann' ? '完整成品.png' : (kind === 'glow_emblem' ? '发光标志.png' : null), j.icon);
+    if(frame) h += `<div class="actions"><button type="button" class="btn png-save" data-filename="${frame.file}" data-png="${frame.img}">保存仅边框 PNG（无地图） · ${frame.size}</button><span class="hint">与下方叠加预览为同一画布和坐标；把边框放在版图图层下方即可。</span></div>`;
+    else if (kind === 'reference') h += `<div class="actions"><button type="button" class="btn png-save" data-filename="完整成品_${j.size}_透明.png" data-png="${j.icon}">保存原尺寸透明 PNG · ${j.size}</button><span class="hint">点击按钮直接下载原始 PNG 文件。像素尺寸和透明通道保持；棋盘格只在页面预览中显示。</span></div>`;
+    h += '<div style="display:flex;flex-direction:column;gap:16px">';
+    if(frame) h += card('叠加预览（含地图）',j.frame_composite.img,'small','边框与地图_'+j.frame_composite.size+'.png');
+    if (j.flag_only) h += card('仅旗帜（检查材质用）', j.flag_only, 'small', '仅旗帜_放大.png');
+    if (j.base) h += card('旗帜底图（白布 × 图案）', j.base, 'small', kind === 'icon121' ? '旗帜贴图.png' : '旗帜底图.png');
+    if ((j.layers || []).filter(layer=>layer!==frame).length) {
+      h += kind==='bormann' ? '<details open><summary>所选素材 · 独立透明 PNG</summary>' : '<details><summary>单独效果层（用于叠加，不含底图）</summary>';
+      (j.layers || []).filter(layer=>layer!==frame).forEach(layer=>{h += card(layer.name,layer.img,'small',layer.file,layer.img);});
+      h += '</details>';
+    }
+    h += '</div></div>';
+    h += '<div class="card"><div class="t"><span>导出（实际像素大小）</span></div><div class="ex">';
+    (j.exports || []).forEach(e => h += `<div style="text-align:center"><img src="${e.img}" style="image-rendering:auto"><div class="hint">${e.pct === 100 ? '原尺寸' : '小 ' + (100 - e.pct) + '%'} · ${e.size}</div><a class="btn" style="padding:2px 8px" download="${e.name}" href="${e.img}">下载</a></div>`);
+    h += '</div></div><div class="savehint">点击“保存原尺寸 PNG”直接下载原始透明 PNG；“全部打包下载”保存为 zip。</div><div class="actions">';
+    h += `<a class="btn" download="图标_放大4倍.png" href="${j.icon_x4}">下载放大预览</a>`;
+    if (location.hostname === '127.0.0.1' || location.hostname === 'localhost')
+      h += `<button class="btn" onclick='reveal(${JSON.stringify(j.dir)})'>在访达中打开输出文件夹</button>`;
+    h += '</div>';
+    out.innerHTML = h;
+    if(kind==='icon121'){
+      const main=out.querySelector('.big'),tools=document.createElement('div');
+      tools.className='saveTools';
+      const file=window.PNGSave.pngFile(j.icon,'Icon_121.png');
+      const save=document.createElement('a');save.className='btn';save.download=file.name;save.href=j.icon;save.textContent='保存原图 PNG';
+      tools.append(save);
+      if(navigator.share && navigator.canShare?.({files:[file]})){
+        const share=document.createElement('button');share.className='btn';share.textContent='系统分享';
+        share.onclick=async()=>{try{await navigator.share({files:[file]});}catch(e){if(e.name!=='AbortError')toast('请长按成品图片保存');}};
+        tools.append(share);
+      }
+      const hint=document.createElement('span');hint.textContent='也可长按上方图片保存';tools.append(hint);
+      main.append(tools);
+      if(matchMedia('(max-width:820px)').matches&&curTab()==='i121')main.scrollIntoView({block:'start'});
+    }
+  } catch (e) {
+    const warn=document.createElement('div');warn.className='msg err';warn.textContent='处理失败，'+e.message;out.replaceChildren(warn);
+  } finally { btn.disabled = false; btn.textContent = label; }
+}
+function reveal(dir) { fetch('/api/reveal', { method: 'POST', body: JSON.stringify({ dir }) }); }
+
+function referenceKind() {
+  const k=$('#r_kind').value,b=k==='banners';
+  $('#r_banners').hidden=!b;$('#r_map').hidden=b;$('#r_laser').hidden=!k.includes('laser');
+  $('#r_rim_row').style.display=k.includes('outline')?'':'none';
+  $('#r_reference').src='img/reference/'+(b?'reference_banners':'reference_map')+'.png';
+  $('#r_input_title').textContent=b?'底图（可选，挂旗叠在上面）':'地图轮廓（留空使用示例）';
+  $('#r_input_hint').textContent=b?'不传底图时生成透明双挂旗，可另行叠加。':'按本次上传尺寸自动生成边框，地图不缩放。可直接保存仅边框＋外发光；尺寸不同也会重新适配。';
+}
+$('#r_kind').onchange=referenceKind;referenceKind();
+$('#r_demo_map').onclick=async()=>{const b=await(await fetch('/refsample/demo_map')).blob();setters.refimage(new File([b],'示例地图.png',{type:'image/png'}));};
+$('#r_clear_base').onclick=()=>document.querySelector('.drop[data-key="refimage"] .x').click();
+$('#go-ref').onclick=()=>run('reference',Object.assign({kind:$('#r_kind').value,canvas:$('#r_canvas').value,
+  image:files.refimage||null,first:files.refa||null,second:files.refb||null,content:$('#r_content').value,
+  frame_shape:$('#r_frame_shape').value,frame_gap:+$('#r_gap').value,glow_size:+$('#r_glow_size').value,glow_opacity:+$('#r_glow_opacity').value,auto_pad:$('#r_auto_pad').checked,
+  border_width:+$('#r_width').value,border_brightness:+$('#r_brightness').value,edge_source:$('#r_edge_source').value,laser_strength:+$('#r_energy').value,density:+$('#r_density').value,
+  hot_x:+$('#r_hotx').value,hot_y:+$('#r_hoty').value,clip:$('#r_clip').checked,darken:$('#r_darken').checked,
+  banner_size:+$('#r_bsize').value,banner_x:+$('#r_bx').value,banner_y:+$('#r_by').value,warm:+$('#r_warm').value,wear:+$('#r_wear').value
+},exportOpts('ref')),$('#out-ref'),$('#go-ref'));
+
+$('#go-sus').onclick = () => run('sus', Object.assign({
+  right: files.right || null, left: files.left || null, flag_mode: flagMode(), flag: files.flag || null,
+  pre: $('#pre').value, tone: +$('#tone').value, light: +$('#light').value, flag_tone: +$('#flag_tone').value,
+  flag_soft: +$('#s_soft').value, flag_depth: +$('#s_depth').value, flag_relief: $('#s_relief').value,
+  center: $('#center').checked, outer: $('#outer').checked, flag_split: $('#s_split').checked, flag_template: $('#s_template').value,
+}, exportOpts('sus')), $('#out-sus'), $('#go-sus'));
+
+$('#go-i121').onclick = () => {
+  if(!files.i121flag){toast('请先选一张旗帜图片或示例');document.querySelector('#p-i121 .drop').scrollIntoView({block:'center'});return;}
+  const ps = document.querySelector('input[name=hlmode]:checked').value === 'ps';
+  run('icon121', Object.assign({
+    flag: files.i121flag || null, flag_soft: +$('#i_soft').value, flag_depth: +$('#i_depth').value,
+    africa_shadow: $('#africa_shadow').checked,
+    highlight: ps ? { ps_original: true } : { width: +$('#hl_width').value, softness: +$('#hl_softness').value,
+      opacity: +$('#hl_opacity').value, length: +$('#hl_length').value, angle: +$('#hl_angle').value },
+  }, exportOpts('i121')), $('#out-i121'), $('#go-i121'));
+};
+
+// ---- maps / emblems / grades
+const sel = { map: null, emb: null };
+document.querySelectorAll('.chips2 .chip').forEach(c => c.onclick = async () => {
+  const b = await (await fetch(c.dataset.src)).blob();
+  setters[c.parentElement.dataset.for](new File([b], c.textContent + '.png', { type: 'image/png' }));
+});
+fetch('/api/presets').then(r => r.json()).then(P => {
+  for (const [tab, list] of [['map', P.maps], ['emb', P.emblems]]) {
+    const g = $('#gal-' + tab);
+    list.forEach((p, i) => {
+      const d = document.createElement('div'); d.className = 'pc' + (i === 0 ? ' on' : '');
+      d.innerHTML = `<img src="img/thumb/${p.scene}.png"><div>${p.label}</div>`;
+      d.onclick = () => { g.querySelectorAll('.pc').forEach(x => x.classList.remove('on')); d.classList.add('on'); sel[tab] = p.id; $('#note-' + tab).textContent = p.note || ''; if (tab === 'map') { $('#layerbox').hidden = !p.layered; drawLayers(); } };
+      g.appendChild(d); if (i === 0) { sel[tab] = p.id; $('#note-' + tab).textContent = p.note || ''; if (tab === 'map') $('#layerbox').hidden = !p.layered; }
+    });
+  }
+  const gl = $('#glist');
+  const gpre = $('#gal-gpre');
+  P.grades.filter(p => p.scene.startsWith('obj')).forEach((p, i) => {
+    const d = document.createElement('div'); d.className = 'pc' + (i === 0 ? ' on' : '');
+    d.innerHTML = `<img src="img/thumb/${p.scene}.png"><div>${p.label}</div>`;
+    d.onclick = () => { gpre.querySelectorAll('.pc').forEach(x => x.classList.remove('on')); d.classList.add('on'); selGrade = p.id; };
+    gpre.appendChild(d); if (i === 0) selGrade = p.id;
+  });
+  P.grades.filter(p => !p.scene.startsWith('obj')).forEach((p, i) => {
+    const r = document.createElement('div'); r.className = 'gl';
+    r.innerHTML = `<input type="checkbox" data-id="${p.id}" ${i < 6 ? 'checked' : ''}><span>${p.label}</span><input type="range" min="0" max="1.5" step="0.05" value="${p.strength}" data-id="${p.id}"><span class="v">${p.strength}</span>`;
+    const rg = r.querySelector('input[type=range]'); rg.oninput = () => r.querySelector('.v').textContent = rg.value;
+    gl.appendChild(r);
+  });
+});
+$('#gsel-all').onclick = e => { e.preventDefault(); document.querySelectorAll('#glist input[type=checkbox]').forEach(c => c.checked = true); };
+$('#gsel-none').onclick = e => { e.preventDefault(); document.querySelectorAll('#glist input[type=checkbox]').forEach(c => c.checked = false); };
+
+async function post(url, payload) {
+  const r = await fetch(url, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(payload) });
+  const j = await r.json(); if (!r.ok) throw new Error(j.error || r.statusText); return j;
+}
+async function runElement(tab, kind) {
+  const btn = $('#go-' + tab), out = $('#out-' + tab); btn.disabled = true; const label = btn.textContent;
+  btn.innerHTML = '<span class="spin"></span>处理中…';
+  try {
+    const regions = (tab === 'map' && !$('#layerbox').hidden) ? layers.map(l => ({ points: l.points, style: l.style })) : [];
+    const j = await post('/api/' + kind, Object.assign({ image: files[tab + 'img'] || null, preset: sel[tab], color_mode: $('#' + tab + '_cm').value, regions }, exportOpts(tab)));
+    let h = '<div class="res">' + card(`完整图标 · ${j.size}（放大 4 倍显示）`, j.icon, 'big', null);
+    h += card(kind === 'map' ? '仅地图（透明）' : '仅标志（透明）', j.element_x4, 'small', kind === 'map' ? '仅地图.png' : '仅标志.png') + '</div>';
+    h += '<div class="card"><div class="t"><span>导出（实际像素大小）</span></div><div class="ex">';
+    (j.exports || []).forEach(e => h += `<div style="text-align:center"><img src="${e.img}" style="image-rendering:auto"><div class="hint">${e.pct === 100 ? '原尺寸' : '小 ' + (100 - e.pct) + '%'} · ${e.size}</div><a class="btn" style="padding:2px 8px" download="${e.name}" href="${e.img}">下载</a></div>`);
+    h += `<div style="text-align:center"><img src="${j.element}" style="image-rendering:auto"><div class="hint">仅${kind === 'map' ? '地图' : '标志'}</div><a class="btn" style="padding:2px 8px" download="${kind === 'map' ? '仅地图' : '仅标志'}.png" href="${j.element}">下载</a></div>`;
+    h += '</div></div><div class="savehint">点击“保存原尺寸 PNG”直接下载原始透明 PNG；“全部打包下载”保存为 zip。</div>';
+    if (location.hostname === '127.0.0.1' || location.hostname === 'localhost') h += `<div class="actions"><button class="btn" onclick='reveal(${JSON.stringify(j.dir)})'>在访达中打开输出文件夹</button></div>`;
+    out.innerHTML = h;
+    if(kind==='icon121'){
+      const main=out.querySelector('.big'),tools=document.createElement('div');
+      tools.className='saveTools';
+      const file=window.PNGSave.pngFile(j.icon,'Icon_121.png');
+      const save=document.createElement('a');save.className='btn';save.download=file.name;save.href=j.icon;save.textContent='保存原图 PNG';
+      tools.append(save);
+      if(navigator.share && navigator.canShare?.({files:[file]})){
+        const share=document.createElement('button');share.className='btn';share.textContent='系统分享';
+        share.onclick=async()=>{try{await navigator.share({files:[file]});}catch(e){if(e.name!=='AbortError')toast('请长按成品图片保存');}};
+        tools.append(share);
+      }
+      const hint=document.createElement('span');hint.textContent='也可长按上方图片保存';tools.append(hint);
+      main.append(tools);
+      if(matchMedia('(max-width:820px)').matches&&curTab()==='i121')main.scrollIntoView({block:'start'});
+    }
+  } catch (e) { const warn=document.createElement('div');warn.className='msg err';warn.textContent='处理失败，'+e.message;out.replaceChildren(warn); }
+  finally { btn.disabled = false; btn.textContent = label; }
+}
+$('#go-map').onclick = () => runElement('map', 'map');
+$('#go-emb').onclick = () => runElement('emb', 'emblem');
+let selGrade = null;
+const gradeMode = () => document.querySelector('input[name=gmode]:checked').value;
+document.querySelectorAll('input[name=gmode]').forEach(r => r.onchange = () => {
+  $('#gbox-multi').hidden = gradeMode() !== 'multi'; $('#gbox-preset').hidden = gradeMode() !== 'preset'; });
+$('#go-grade').onclick = async () => {
+  const btn = $('#go-grade'), out = $('#out-grade'); btn.disabled = true; const label = btn.textContent;
+  btn.innerHTML = '<span class="spin"></span>处理中…';
+  try {
+    let ids, st = {};
+    if (gradeMode() === 'preset') { ids = selGrade ? [selGrade] : []; if (selGrade) st[selGrade] = +$('#g_pstr').value; }
+    else {
+      ids = [...document.querySelectorAll('#glist input[type=checkbox]:checked')].map(c => c.dataset.id);
+      document.querySelectorAll('#glist input[type=range]').forEach(r => st[r.dataset.id] = +r.value);
+    }
+    const j = await post('/api/grade', { image: files.gradeimg || null, presets: ids, strength: st, to_bw: $('#to_bw').checked });
+    let h = '<div class="grid2">';
+    j.items.forEach(it => h += `<div class="card"><div class="t"><span>${it.label}</span><a class="btn" style="padding:2px 8px" download="${it.name}" href="${it.img}">下载</a></div><img src="${it.big}" style="width:100%"></div>`);
+    h += '</div>';
+    if (location.hostname === '127.0.0.1' || location.hostname === 'localhost') h += `<div class="actions"><button class="btn" onclick='reveal(${JSON.stringify(j.dir)})'>在访达中打开输出文件夹</button></div>`;
+    out.innerHTML = h;
+    if(kind==='icon121'){
+      const main=out.querySelector('.big'),tools=document.createElement('div');
+      tools.className='saveTools';
+      const file=window.PNGSave.pngFile(j.icon,'Icon_121.png');
+      const save=document.createElement('a');save.className='btn';save.download=file.name;save.href=j.icon;save.textContent='保存原图 PNG';
+      tools.append(save);
+      if(navigator.share && navigator.canShare?.({files:[file]})){
+        const share=document.createElement('button');share.className='btn';share.textContent='系统分享';
+        share.onclick=async()=>{try{await navigator.share({files:[file]});}catch(e){if(e.name!=='AbortError')toast('请长按成品图片保存');}};
+        tools.append(share);
+      }
+      const hint=document.createElement('span');hint.textContent='也可长按上方图片保存';tools.append(hint);
+      main.append(tools);
+      if(matchMedia('(max-width:820px)').matches&&curTab()==='i121')main.scrollIntoView({block:'start'});
+    }
+  } catch (e) { const warn=document.createElement('div');warn.className='msg err';warn.textContent='处理失败，'+e.message;out.replaceChildren(warn); }
+  finally { btn.disabled = false; btn.textContent = label; }
+};
+
+// ---- region layers (outline parts of the map; only for styles whose PSD stacks copied map layers)
+let layers = [], cur = [], lcImg = null;
+const LC = () => $('#lc');
+function drawLayers() {
+  const c = LC(); if (!c) return;
+  $('#lc-empty').hidden = !!lcImg; c.hidden = !lcImg;
+  if (!lcImg) return;
+  const w = Math.min(880, lcImg.naturalWidth), h = Math.round(w * lcImg.naturalHeight / lcImg.naturalWidth);
+  c.width = w; c.height = h;
+  const g = c.getContext('2d'); g.clearRect(0, 0, w, h); g.drawImage(lcImg, 0, 0, w, h);
+  const poly = (pts, fill, stroke, closed) => {
+    if (!pts.length) return; g.beginPath(); pts.forEach(([x, y], i) => i ? g.lineTo(x * w, y * h) : g.moveTo(x * w, y * h));
+    if (closed) { g.closePath(); g.fillStyle = fill; g.fill(); } g.lineWidth = Math.max(2, w / 220); g.strokeStyle = stroke; g.stroke();
+  };
+  layers.forEach((l, i) => {
+    poly(l.points, l.style === 'b' ? 'rgba(240,200,120,.38)' : 'rgba(200,150,62,.32)', l.style === 'b' ? '#f3d38a' : '#c8963e', true);
+    const cx = l.points.reduce((a, p) => a + p[0], 0) / l.points.length * w, cy = l.points.reduce((a, p) => a + p[1], 0) / l.points.length * h;
+    g.fillStyle = '#1b1a18'; g.font = `bold ${Math.round(w / 18)}px sans-serif`; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(String(i + 1), cx, cy);
+  });
+  poly(cur, '', '#ffffff', false);
+  cur.forEach(([x, y], i) => { g.beginPath(); g.arc(x * w, y * h, Math.max(4, w / 110), 0, 7); g.fillStyle = i === 0 ? '#e0b664' : '#ffffff'; g.fill(); });
+  $('#l-info').textContent = `已加 ${layers.length} 层` + (cur.length ? ` · 正在圈第 ${layers.length + 1} 层（${cur.length} 个点）` : '');
+}
+document.addEventListener('fileset', e => {
+  if (e.detail !== 'mapimg') return;
+  layers = []; cur = [];
+  if (!files.mapimg) { lcImg = null; drawLayers(); return; }
+  const im = new Image(); im.onload = () => { lcImg = im; drawLayers(); }; im.src = files.mapimg;
+});
+document.getElementById('lc').addEventListener('pointerdown', e => {
+  const c = LC(), r = c.getBoundingClientRect();
+  cur.push([Math.min(1, Math.max(0, (e.clientX - r.left) / r.width)), Math.min(1, Math.max(0, (e.clientY - r.top) / r.height))]);
+  drawLayers();
+});
+$('#l-done').onclick = () => { if (cur.length < 3) { toast('至少点 3 个点才能围成一块'); return; } layers.push({ points: cur, style: document.querySelector('input[name=lstyle]:checked').value }); cur = []; drawLayers(); };
+$('#l-undo').onclick = () => { cur.pop(); drawLayers(); };
+$('#l-del').onclick = () => { layers.pop(); drawLayers(); };
+$('#l-clear').onclick = () => { layers = []; cur = []; drawLayers(); };
+
+// ---- lettering: the page draws the text with the chosen font, the backend runs 字体.psd's chain on it
+const FONTS = [
+  ['中文 · 宋体/明体（适中）', '思源宋体 中等（简）', 'Noto Serif SC', 500], ['中文 · 宋体/明体（适中）', '思源宋体 粗（简）', 'Noto Serif SC', 700],
+  ['中文 · 宋体/明体（适中）', '思源宋体 中等（繁）', 'Noto Serif TC', 500], ['中文 · 宋体/明体（适中）', '思源宋体 粗（繁）', 'Noto Serif TC', 700],
+  ['中文 · 宋体/明体（适中）', '昭源宋体 中等（繁·港）', 'Chiron Sung HK', 500], ['中文 · 宋体/明体（适中）', '昭源宋体 粗（繁·港）', 'Chiron Sung HK', 700],
+  ['中文 · 宋体/明体（适中）', '仙人掌古典宋（繁）', 'Cactus Classical Serif', 400], ['中文 · 宋体/明体（适中）', '站酷小薇体', 'ZCOOL XiaoWei', 400],
+  ['中文 · 黑体（适中）', '思源黑体 中等（简）', 'Noto Sans SC', 500], ['中文 · 黑体（适中）', '思源黑体 粗（简）', 'Noto Sans SC', 700],
+  ['中文 · 黑体（适中）', '思源黑体 中等（繁）', 'Noto Sans TC', 500], ['中文 · 黑体（适中）', '思源黑体 粗（繁）', 'Noto Sans TC', 700],
+  ['中文 · 黑体（适中）', '昭源黑体 中等（繁·港）', 'Chiron Hei HK', 500], ['中文 · 黑体（适中）', '昭源黑体 粗（繁·港）', 'Chiron Hei HK', 700],
+  ['中文 · 黑体（适中）', '霞鹜漫黑（马克笔黑体）', 'LXGW Marker Gothic', 400], ['中文 · 黑体（适中）', '粉圆（圆体，繁）', 'Huninn', 400],
+  ['中文 · 楷书/手写', '霞鹜文楷（繁）', 'LXGW WenKai TC', 400], ['中文 · 楷书/手写', '霞鹜文楷 粗（繁）', 'LXGW WenKai TC', 700],
+  ['中文 · 楷书/手写', '马善政毛笔楷书', 'Ma Shan Zheng', 400], ['中文 · 楷书/手写', '芫荽（手写，繁）', 'Iansui', 400],
+  ['中文 · 楷书/手写', '龙藏体（行书）', 'Long Cang', 400], ['中文 · 楷书/手写', '志莽行书', 'Zhi Mang Xing', 400],
+  ['中文 · 楷书/手写', '刘建毛草（草书）', 'Liu Jian Mao Cao', 400], ['中文 · 楷书/手写', '站酷快乐体', 'ZCOOL KuaiLe', 400],
+  ['中文 · 特粗', '思源宋体 特粗（简）', 'Noto Serif SC', 900], ['中文 · 特粗', '思源宋体 特粗（繁）', 'Noto Serif TC', 900],
+  ['中文 · 特粗', '思源黑体 特粗（简）', 'Noto Sans SC', 900], ['中文 · 特粗', '思源黑体 特粗（繁）', 'Noto Sans TC', 900],
+  ['中文 · 特粗', '站酷庆科黄油体', 'ZCOOL QingKe HuangYou', 400], ['中文 · 特粗', '得意黑', 'Smiley Sans', 400],
+  ['英文', 'Anton', 'Anton', 400], ['英文', 'Bebas Neue', 'Bebas Neue', 400], ['英文', 'Oswald Bold', 'Oswald', 700],
+  ['英文', 'Black Ops One', 'Black Ops One', 400], ['英文', 'Russo One', 'Russo One', 400], ['英文', 'Alfa Slab One', 'Alfa Slab One', 400],
+  ['英文', 'Abril Fatface', 'Abril Fatface', 400], ['英文', 'Playfair Display Black', 'Playfair Display', 900],
+  ['英文', 'Cinzel Black', 'Cinzel', 900], ['英文', 'UnifrakturMaguntia（德文尖角体）', 'UnifrakturMaguntia', 400],
+  ['英文', 'Pirata One', 'Pirata One', 400], ['英文', 'Archivo Black', 'Archivo Black', 400],
+  ['英文', 'Stardos Stencil（模板字）', 'Stardos Stencil', 700], ['英文', 'Special Elite（打字机）', 'Special Elite', 400],
+  ['英文', 'Teko Bold', 'Teko', 700],
+];
+(function () {
+  const sel = $('#t_font'); let grp = null, og = null;
+  FONTS.forEach(([g, label, fam, w], i) => {
+    if (g !== grp) { og = document.createElement('optgroup'); og.label = g; sel.appendChild(og); grp = g; }
+    const o = document.createElement('option'); o.value = i; o.textContent = label; og.appendChild(o);
+  });
+  sel.value = 3;
+})();
+const TFPX = 160;
+async function renderText(forPreview) {
+  const [, , fam, wt] = FONTS[+$('#t_font').value];
+  const text = ($('#t_text').value || ' ').replace(/\r/g, '');
+  if (!text.trim()) { if (!forPreview) throw new Error('请先输入文字。'); return document.createElement('canvas'); }
+  const vertical = document.querySelector('input[name=t_dir]:checked').value === 'v';
+  const F = TFPX, font = `${wt} ${F}px "${fam}", "Noto Serif SC", serif`;
+  const bold = +($('#t_bold') ? $('#t_bold').value : 0);
+  const vb = +($('#t_vbold') ? $('#t_vbold').value : 0);
+  const vsteps = vb > 0 ? Array.from({ length: 2 * Math.ceil(vb * F / 2) + 1 }, (_, i) => (i - Math.ceil(vb * F / 2)) * (vb * F / Math.max(1, 2 * Math.ceil(vb * F / 2)))) : [0];
+  try { await document.fonts.load(`${wt} ${F}px "${fam}"`, text); } catch (e) {}
+  const lines = text.split('\n').filter(l => l.length);
+  const c = document.createElement('canvas'), g = c.getContext('2d'); g.font = font;
+  if (!vertical) {
+    const lw = Math.max(...lines.map(l => g.measureText(l).width), F);
+    c.width = Math.ceil(lw + F * 0.4); c.height = Math.ceil(lines.length * F * 1.18 + F * 0.4);
+    g.font = font; g.fillStyle = '#fff'; g.strokeStyle = '#fff'; g.lineJoin = 'round'; g.lineWidth = bold * F * 2; g.textAlign = 'center'; g.textBaseline = 'middle';
+    lines.forEach((l, i) => { const y = F * 0.2 + F * 1.18 * (i + 0.5); vsteps.forEach(dy => { if (bold > 0) g.strokeText(l, c.width / 2, y + dy); g.fillText(l, c.width / 2, y + dy); }); });
+  } else {
+    const cols = lines.map(l => [...l]); const n = Math.max(...cols.map(c => c.length), 1);
+    c.width = Math.ceil(cols.length * F * 1.12 + F * 0.4); c.height = Math.ceil(n * F * 1.04 + F * 0.4);
+    g.font = font; g.fillStyle = '#fff'; g.strokeStyle = '#fff'; g.lineJoin = 'round'; g.lineWidth = bold * F * 2; g.textAlign = 'center'; g.textBaseline = 'middle';
+    cols.forEach((col, ci) => col.forEach((ch, k) => { const x = c.width - F * 0.2 - F * 1.12 * (ci + 0.5), y = F * 0.2 + F * 1.04 * (k + 0.5); vsteps.forEach(dy => { if (bold > 0) g.strokeText(ch, x, y + dy); g.fillText(ch, x, y + dy); }); }));
+  }
+  return c;
+}
+async function updatePreview() {
+  const c = await renderText(true), p = $('#t_prev'), g = p.getContext('2d');
+  const s = Math.min(1, 440 / c.width, 220 / c.height); p.width = Math.max(1, Math.round(c.width * s)); p.height = Math.max(1, Math.round(c.height * s));
+  g.clearRect(0, 0, p.width, p.height); g.drawImage(c, 0, 0, p.width, p.height);
+  if ($('#t_cm').value !== 'keep') {                 // show the top-bright / bottom-dark fill in the preview
+    const t = Math.round(+$('#t_gtop').value * 255), b = Math.round(+$('#t_gbot').value * 255), m = +$('#t_gmid').value;
+    const gr = g.createLinearGradient(0, 0, 0, p.height);
+    gr.addColorStop(0, `rgb(${t},${t},${t})`); gr.addColorStop(m, `rgb(${(t + b) >> 1},${(t + b) >> 1},${(t + b) >> 1})`); gr.addColorStop(1, `rgb(${b},${b},${b})`);
+    g.globalCompositeOperation = 'source-in'; g.fillStyle = gr; g.fillRect(0, 0, p.width, p.height); g.globalCompositeOperation = 'source-over';
+  }
+}
+['input', 'change'].forEach(ev => { $('#t_text').addEventListener(ev, updatePreview); $('#t_font').addEventListener(ev, updatePreview); $('#t_bold').addEventListener(ev, updatePreview); $('#t_vbold').addEventListener(ev, updatePreview); ['t_gtop', 't_gbot', 't_gmid', 't_cm'].forEach(id => $('#' + id).addEventListener(ev, updatePreview)); });
+document.querySelectorAll('input[name=t_dir]').forEach(r => r.onchange = updatePreview);
+document.fonts && document.fonts.ready.then(updatePreview); setTimeout(updatePreview, 300);
+let selTxt = 'dongya';
+fetch('/api/presets').then(r => r.json()).then(P => {
+  const g = $('#gal-txt');
+  (P.texts || []).forEach((p, i) => {
+    const d = document.createElement('div'); d.className = 'pc' + (i === 0 ? ' on' : '');
+    d.innerHTML = `<img src="img/thumb/${p.scene}.png"><div>${p.label}</div>`;
+    d.onclick = () => { g.querySelectorAll('.pc').forEach(x => x.classList.remove('on')); d.classList.add('on'); selTxt = p.id; };
+    g.appendChild(d);
+  });
+});
+$('#go-txt').onclick = async () => {
+  const btn = $('#go-txt'), out = $('#out-txt'); btn.disabled = true; const label = btn.textContent;
+  btn.innerHTML = '<span class="spin"></span>处理中…';
+  try {
+    const c = await renderText(false);
+    const j = await post('/api/text', Object.assign({ image: c.toDataURL('image/png'), font_px: TFPX, preset: selTxt,
+      size: +$('#t_size').value, grunge: +$('#t_grunge').value, position: $('#t_pos').value, color_mode: $('#t_cm').value,
+      stretch: +$('#t_stretch').value, grad_top: +$('#t_gtop').value, grad_bottom: +$('#t_gbot').value, grad_mid: +$('#t_gmid').value, grain: +$('#t_grain').value }, exportOpts('txt')));
+    let h = '<div class="res">' + card(`完整图标 · ${j.size}（放大 4 倍显示）`, j.icon, 'big', null);
+    h += card('仅文字（透明）', j.element_x4, 'small', '仅文字.png') + '</div>';
+    h += '<div class="card"><div class="t"><span>导出（实际像素大小）</span></div><div class="ex">';
+    (j.exports || []).forEach(e => h += `<div style="text-align:center"><img src="${e.img}" style="image-rendering:auto"><div class="hint">${e.pct === 100 ? '原尺寸' : '小 ' + (100 - e.pct) + '%'} · ${e.size}</div><a class="btn" style="padding:2px 8px" download="${e.name}" href="${e.img}">下载</a></div>`);
+    h += `<div style="text-align:center"><img src="${j.element}" style="image-rendering:auto"><div class="hint">仅文字</div><a class="btn" style="padding:2px 8px" download="仅文字.png" href="${j.element}">下载</a></div>`;
+    h += '</div></div><div class="savehint">点击“保存原尺寸 PNG”直接下载原始透明 PNG；“全部打包下载”保存为 zip。</div>';
+    if (location.hostname === '127.0.0.1' || location.hostname === 'localhost') h += `<div class="actions"><button class="btn" onclick='reveal(${JSON.stringify(j.dir)})'>在访达中打开输出文件夹</button></div>`;
+    out.innerHTML = h;
+    if(kind==='icon121'){
+      const main=out.querySelector('.big'),tools=document.createElement('div');
+      tools.className='saveTools';
+      const file=window.PNGSave.pngFile(j.icon,'Icon_121.png');
+      const save=document.createElement('a');save.className='btn';save.download=file.name;save.href=j.icon;save.textContent='保存原图 PNG';
+      tools.append(save);
+      if(navigator.share && navigator.canShare?.({files:[file]})){
+        const share=document.createElement('button');share.className='btn';share.textContent='系统分享';
+        share.onclick=async()=>{try{await navigator.share({files:[file]});}catch(e){if(e.name!=='AbortError')toast('请长按成品图片保存');}};
+        tools.append(share);
+      }
+      const hint=document.createElement('span');hint.textContent='也可长按上方图片保存';tools.append(hint);
+      main.append(tools);
+      if(matchMedia('(max-width:820px)').matches&&curTab()==='i121')main.scrollIntoView({block:'start'});
+    }
+  } catch (e) { const warn=document.createElement('div');warn.className='msg err';warn.textContent='处理失败，'+e.message;out.replaceChildren(warn); }
+  finally { btn.disabled = false; btn.textContent = label; }
+};
+// ---- posters / lines (Memories of Prosperity)
+const lpad = $('#lpad'), lg = lpad.getContext('2d'); let lpts = [], ldrawing = false;
+function lredraw() {
+  lg.clearRect(0, 0, lpad.width, lpad.height);
+  if (lpts.length < 2) return;
+  lg.strokeStyle = '#111'; lg.lineWidth = 9; lg.lineJoin = 'round'; lg.lineCap = 'round';
+  lg.beginPath(); lg.moveTo(lpts[0][0], lpts[0][1]); lpts.slice(1).forEach(p => lg.lineTo(p[0], p[1])); lg.stroke();
+}
+function lpos(e) { const r = lpad.getBoundingClientRect(); return [(e.clientX - r.left) * lpad.width / r.width, (e.clientY - r.top) * lpad.height / r.height]; }
+lpad.onpointerdown = e => { ldrawing = true; lpad.setPointerCapture(e.pointerId); lpts = [lpos(e)]; lredraw(); };
+lpad.onpointermove = e => { if (!ldrawing) return; const p = lpos(e), q = lpts[lpts.length - 1]; if (Math.hypot(p[0] - q[0], p[1] - q[1]) > 3) { lpts.push(p); lredraw(); } };
+lpad.onpointerup = lpad.onpointercancel = () => ldrawing = false;
+function lgen(trend) {
+  const W = lpad.width, H = lpad.height, n = 46; let y = H * (trend > 0 ? 0.78 : trend < 0 ? 0.22 : 0.6); lpts = [];
+  for (let i = 0; i < n; i++) {
+    const x = 18 + (W - 36) * i / (n - 1);
+    y += (Math.random() - 0.5) * H * 0.34 - trend * H * 0.012 + (trend === 0 ? Math.sin(i / n * Math.PI) * -H * 0.028 + H * 0.012 : 0);
+    y = Math.max(18, Math.min(H - 18, y)); lpts.push([x, y]);
+  }
+  lredraw();
+}
+$('#l_rand').onclick = () => lgen(0); $('#l_up').onclick = () => lgen(1); $('#l_down').onclick = () => lgen(-1); $('#l_clear').onclick = () => { lpts = []; lredraw(); };
+lgen(0);
+function lineData() { if (files.lineimg) return files.lineimg; return lpts.length > 1 ? lpad.toDataURL('image/png') : null; }
+function posterData() { return ['pst0', 'pst1', 'pst2', 'pst3', 'pst4'].map(k => files[k] || null); }
+function posterOpts() {
+  const use = [...document.querySelectorAll('#pst_use input:checked')].map(i => +i.value);
+  return { use, sep: +$('#pst_sep').value, backdrop: $('#pst_back').checked ? true : null };
+}
+function syncUse() {
+  const on = new Set([...document.querySelectorAll('#pst_use input:checked')].map(i => 'pst' + i.value));
+  document.querySelectorAll('.drops5 .drop').forEach(d => d.classList.toggle('off', !on.has(d.dataset.key)));
+}
+document.querySelectorAll('#pst_use input').forEach(i => i.onchange = () => {
+  if (!document.querySelector('#pst_use input:checked')) { i.checked = true; toast('至少要用一个位置'); }
+  syncUse();
+});
+const selPL = { pst: null, line: null, obj: null };
+fetch('/api/presets').then(r => r.json()).then(P => {
+  for (const [tab, list] of [['pst', P.posters || []], ['line', P.lines || []], ['obj', P.objects || []]]) {
+    const g = $('#gal-' + tab);
+    list.forEach((p, i) => {
+      const d = document.createElement('div'); d.className = 'pc' + (i === 0 ? ' on' : '');
+      d.innerHTML = `<img src="img/thumb/${p.scene}.png"><div>${p.label}</div>`;
+      d.onclick = () => { g.querySelectorAll('.pc').forEach(x => x.classList.remove('on')); d.classList.add('on'); selPL[tab] = p.id; };
+      g.appendChild(d); if (i === 0) selPL[tab] = p.id;
+    });
+  }
+});
+async function runPL(tab) {
+  const btn = $('#go-' + tab), out = $('#out-' + tab); btn.disabled = true; const label = btn.textContent;
+  btn.innerHTML = '<span class="spin"></span>处理中…';
+  try {
+    const lineKw = { line_width: +$('#l_width').value, line_fit: $('#l_fit').value };
+    let j, en;
+    if (tab === 'pst') {
+      const single = document.querySelector('input[name=pst_mode]:checked').value === 'single';
+      j = await post('/api/poster', Object.assign({ images: posterData(), preset: selPL.pst, single,
+        line: $('#pst_withline').checked && !single ? lineData() : null }, posterOpts(), lineKw, exportOpts('pst')));
+      en = '仅海报';
+    } else {
+      j = await post('/api/line', Object.assign({ image: lineData(), preset: selPL.line,
+        posters: $('#line_withpst').checked ? posterData() : [] }, posterOpts(), lineKw, exportOpts('line')));
+      en = '仅线条';
+    }
+    let h = '';
+    (j.notes || []).forEach(n => h += `<div class="msg note">${n}</div>`);
+    h += '<div class="res">' + card(`完整图标 · ${j.size}（放大 4 倍显示）`, j.icon, 'big', null);
+    h += card(en + '（透明）', j.element_x4, 'small', en + '.png') + '</div>';
+    h += '<div class="card"><div class="t"><span>导出（实际像素大小）</span></div><div class="ex">';
+    (j.exports || []).forEach(e => h += `<div style="text-align:center"><img src="${e.img}" style="image-rendering:auto"><div class="hint">${e.pct === 100 ? '原尺寸' : '小 ' + (100 - e.pct) + '%'} · ${e.size}</div><a class="btn" style="padding:2px 8px" download="${e.name}" href="${e.img}">下载</a></div>`);
+    h += `<div style="text-align:center"><img src="${j.element}" style="image-rendering:auto"><div class="hint">${en}</div><a class="btn" style="padding:2px 8px" download="${en}.png" href="${j.element}">下载</a></div>`;
+    h += '</div></div><div class="savehint">点击“保存原尺寸 PNG”直接下载原始透明 PNG；“全部打包下载”保存为 zip。</div>';
+    if (location.hostname === '127.0.0.1' || location.hostname === 'localhost') h += `<div class="actions"><button class="btn" onclick='reveal(${JSON.stringify(j.dir)})'>在访达中打开输出文件夹</button></div>`;
+    out.innerHTML = h;
+    if(kind==='icon121'){
+      const main=out.querySelector('.big'),tools=document.createElement('div');
+      tools.className='saveTools';
+      const file=window.PNGSave.pngFile(j.icon,'Icon_121.png');
+      const save=document.createElement('a');save.className='btn';save.download=file.name;save.href=j.icon;save.textContent='保存原图 PNG';
+      tools.append(save);
+      if(navigator.share && navigator.canShare?.({files:[file]})){
+        const share=document.createElement('button');share.className='btn';share.textContent='系统分享';
+        share.onclick=async()=>{try{await navigator.share({files:[file]});}catch(e){if(e.name!=='AbortError')toast('请长按成品图片保存');}};
+        tools.append(share);
+      }
+      const hint=document.createElement('span');hint.textContent='也可长按上方图片保存';tools.append(hint);
+      main.append(tools);
+      if(matchMedia('(max-width:820px)').matches&&curTab()==='i121')main.scrollIntoView({block:'start'});
+    }
+  } catch (e) { const warn=document.createElement('div');warn.className='msg err';warn.textContent='处理失败，'+e.message;out.replaceChildren(warn); }
+  finally { btn.disabled = false; btn.textContent = label; }
+}
+
+// ---- raw effect library: the PSD layers exactly as they are, saved as original PNGs
+const FXRAW = 'img/fxraw/';
+let rawMeta = [], rawSel = new Set();
+async function saveBlob(name, blob) {
+  if (typeof DL !== 'undefined' && DL && typeof saveFile === 'function') return saveFile(name, blob);
+  const u = URL.createObjectURL(blob), a = document.createElement('a'); a.href = u; a.download = name;
+  document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(u), 4000); return true;
+}
+const _zT = (() => { const t = new Uint32Array(256); for (let n = 0; n < 256; n++) { let c = n; for (let k = 0; k < 8; k++) c = c & 1 ? 0xEDB88320 ^ (c >>> 1) : c >>> 1; t[n] = c >>> 0; } return t; })();
+async function zipBlobs(files) {             // stored zip, UTF-8 names
+  const enc = new TextEncoder(), parts = [], cen = []; let off = 0;
+  for (const f of files) {
+    const nm = enc.encode(f.name), d = new Uint8Array(await f.blob.arrayBuffer());
+    let c = 0xFFFFFFFF; for (let i = 0; i < d.length; i++) c = _zT[(c ^ d[i]) & 255] ^ (c >>> 8); c = (c ^ 0xFFFFFFFF) >>> 0;
+    const h = new DataView(new ArrayBuffer(30)); h.setUint32(0, 0x04034b50, true); h.setUint16(4, 20, true); h.setUint16(6, 0x0800, true);
+    h.setUint32(14, c, true); h.setUint32(18, d.length, true); h.setUint32(22, d.length, true); h.setUint16(26, nm.length, true);
+    parts.push(new Uint8Array(h.buffer), nm, d);
+    const e = new DataView(new ArrayBuffer(46)); e.setUint32(0, 0x02014b50, true); e.setUint16(4, 20, true); e.setUint16(6, 20, true); e.setUint16(8, 0x0800, true);
+    e.setUint32(16, c, true); e.setUint32(20, d.length, true); e.setUint32(24, d.length, true); e.setUint16(28, nm.length, true); e.setUint32(42, off, true);
+    cen.push(new Uint8Array(e.buffer), nm); off += 30 + nm.length + d.length;
+  }
+  const cs = cen.reduce((s, x) => s + x.length, 0), z = new DataView(new ArrayBuffer(22));
+  z.setUint32(0, 0x06054b50, true); z.setUint16(8, files.length, true); z.setUint16(10, files.length, true); z.setUint32(12, cs, true); z.setUint32(16, off, true);
+  return new Blob([...parts, ...cen, new Uint8Array(z.buffer)], { type: 'application/zip' });
+}
+const rawName = m => `${m.label.replace(/[\s·（）()]+/g, '_').replace(/_+$/, '')}_${m.w}x${m.h}${m.blend === 'NORMAL' ? '' : '_' + m.blend_cn}.png`;
+const rawBlob = async m => (await fetch(FXRAW + m.key + '.png')).blob();
+function rawBg() {
+  const v = (document.querySelector('input[name=rawbg]:checked') || {}).value;
+  return v === 'light' ? '#e9e5dc' : v === 'check' ? 'repeating-conic-gradient(#3a3631 0 25%, #2e2b27 0 50%) 0 0/14px 14px' : '#141414';
+}
+function rawRender() {
+  const box = $('#raw-lib'); box.innerHTML = ''; const cats = [];
+  rawMeta.forEach(m => { if (!cats.includes(m.cat)) cats.push(m.cat); });
+  cats.forEach(cat => {
+    const h = document.createElement('h3'); h.style.marginTop = '14px'; h.textContent = cat + `（${rawMeta.filter(m => m.cat === cat).length}）`; box.appendChild(h);
+    const g = document.createElement('div'); g.className = 'gal'; g.style.gridTemplateColumns = 'repeat(auto-fill, minmax(150px, 1fr))'; box.appendChild(g);
+    rawMeta.filter(m => m.cat === cat).forEach(m => {
+      const d = document.createElement('div'); d.className = 'pc' + (rawSel.has(m.key) ? ' on' : ''); d.style.textAlign = 'left';
+      d.innerHTML = `<div style="background:${rawBg()};border-radius:4px;aspect-ratio:1;display:flex;align-items:center;justify-content:center;overflow:hidden">
+          <img src="${FXRAW}${m.key}.png" style="max-width:100%;max-height:100%;width:auto;background:none;image-rendering:auto"></div>
+        <div style="color:var(--text);margin-top:4px">${m.label}</div>
+        <div class="hint" style="margin:0">${m.w}×${m.h} · ${m.blend === 'NORMAL' ? '正常（直接贴）' : '用法：' + m.blend_cn + ' 模式'}</div>
+        <div class="hint" style="margin:0">来自 ${m.src}</div>
+        <div class="actions" style="margin-top:6px;gap:6px"><button class="btn" data-save type="button" style="padding:4px 10px">保存</button>
+          <label class="chk" style="margin:0"><input type="checkbox" data-sel ${rawSel.has(m.key) ? 'checked' : ''}>选中</label></div>`;
+      d.querySelector('[data-save]').onclick = async e => { e.stopPropagation(); await saveBlob(rawName(m), await rawBlob(m)); };
+      d.querySelector('[data-sel]').onchange = e => { e.target.checked ? rawSel.add(m.key) : rawSel.delete(m.key); d.classList.toggle('on', e.target.checked); rawCount(); };
+      g.appendChild(d);
+    });
+  });
+  rawCount();
+}
+function rawCount() { $('#raw-zip-sel').textContent = `打包保存所选（${rawSel.size}）`; }
+async function rawZip(list, name) {
+  if (!list.length) { toast('还没选'); return; }
+  const files = []; for (const m of list) files.push({ name: rawName(m), blob: await rawBlob(m) });
+  await saveBlob(name, await zipBlobs(files));
+}
+$('#raw-zip-sel').onclick = () => rawZip(rawMeta.filter(m => rawSel.has(m.key)), `云雾烟光素材_所选${rawSel.size}个.zip`);
+$('#raw-zip-all').onclick = () => rawZip(rawMeta, `云雾烟光素材_全部${rawMeta.length}个.zip`);
+$('#raw-clear').onclick = () => { rawSel.clear(); rawRender(); };
+document.querySelectorAll('input[name=rawbg]').forEach(r => r.onchange = rawRender);
+fetch(FXRAW + 'fxraw.json').then(r => r.json()).then(M => { rawMeta = M; rawRender(); });
+$('#go-pst').onclick = () => runPL('pst');
+
+// ---- objects: outline parts -> copied layers; ready-made colour preset applied after
+let olayers = [], ocur = [], ocImg = null;
+function drawObj() {
+  const c = $('#oc'); $('#oc-empty').hidden = !!ocImg; c.hidden = !ocImg;
+  if (!ocImg) { $('#o-info').textContent = '已加 0 层'; return; }
+  const w = Math.min(880, Math.max(240, ocImg.naturalWidth)), h = Math.round(w * ocImg.naturalHeight / ocImg.naturalWidth);
+  c.width = w; c.height = h;
+  const g = c.getContext('2d'); g.clearRect(0, 0, w, h); g.drawImage(ocImg, 0, 0, w, h);
+  const poly = (pts, fill, stroke, closed) => {
+    if (!pts.length) return; g.beginPath(); pts.forEach(([x, y], i) => i ? g.lineTo(x * w, y * h) : g.moveTo(x * w, y * h));
+    if (closed) { g.closePath(); g.fillStyle = fill; g.fill(); } g.lineWidth = Math.max(2, w / 220); g.strokeStyle = stroke; g.stroke();
+  };
+  olayers.forEach((l, i) => {
+    poly(l.points, 'rgba(200,150,62,.32)', '#c8963e', true);
+    const cx = l.points.reduce((a, p) => a + p[0], 0) / l.points.length * w, cy = l.points.reduce((a, p) => a + p[1], 0) / l.points.length * h;
+    g.fillStyle = '#fff'; g.font = `bold ${Math.round(w / 18)}px sans-serif`; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(String(i + 1), cx, cy);
+  });
+  poly(ocur, '', '#ffffff', false);
+  ocur.forEach(([x, y], i) => { g.beginPath(); g.arc(x * w, y * h, Math.max(4, w / 110), 0, 7); g.fillStyle = i === 0 ? '#e0b664' : '#ffffff'; g.fill(); });
+  $('#o-info').textContent = `已加 ${olayers.length} 层` + (ocur.length ? ` · 正在圈第 ${olayers.length + 1} 层（${ocur.length} 个点）` : '');
+}
+document.addEventListener('fileset', e => {
+  if (e.detail !== 'objimg') return;
+  olayers = []; ocur = [];
+  if (!files.objimg) { ocImg = null; drawObj(); return; }
+  const im = new Image(); im.onload = () => { ocImg = im; drawObj(); }; im.src = files.objimg;
+});
+$('#oc').addEventListener('pointerdown', e => {
+  const r = $('#oc').getBoundingClientRect();
+  ocur.push([Math.min(1, Math.max(0, (e.clientX - r.left) / r.width)), Math.min(1, Math.max(0, (e.clientY - r.top) / r.height))]);
+  drawObj();
+});
+$('#o-done').onclick = () => { if (ocur.length < 3) { toast('至少点 3 个点才能围成一块'); return; } olayers.push({ points: ocur }); ocur = []; drawObj(); };
+$('#o-undo').onclick = () => { ocur.pop(); drawObj(); };
+$('#o-del').onclick = () => { olayers.pop(); drawObj(); };
+$('#o-clear').onclick = () => { olayers = []; ocur = []; drawObj(); };
+$('#go-obj').onclick = async () => {
+  const btn = $('#go-obj'), out = $('#out-obj'); btn.disabled = true; const label = btn.textContent;
+  btn.innerHTML = '<span class="spin"></span>处理中…';
+  try {
+    const j = await post('/api/object', Object.assign({ image: files.objimg || null, preset: selPL.obj,
+      regions: olayers.map(l => ({ points: l.points })), auto_layers: +$('#o_auto').value,
+      canvas: $('#o_canvas').value, size: +$('#o_size').value, color_mode: $('#obj_cm').value,
+      light: +$('#o_light').value, hl: +$('#o_hl').value, sh: +$('#o_sh').value, bottom: +$('#o_bottom').value }, exportOpts('obj')));
+    let h = '<div class="res">';
+    if (j.graded) {
+      h += card(`套用预设：${j.grade_label} · ${j.size}（放大 4 倍）`, j.icon, 'big', null);
+      h += card('物体 · 未调色', j.element_x4, 'small', '物体_未调色.png');
+    } else h += card(`物体 · 未调色 · ${j.size}（放大 4 倍）`, j.icon, 'big', null);
+    h += '</div><div class="card"><div class="t"><span>导出（实际像素大小）</span></div><div class="ex">';
+    (j.exports || []).forEach(e => h += `<div style="text-align:center"><img src="${e.img}" style="image-rendering:auto"><div class="hint">${j.graded ? '套用预设 · ' : ''}${e.pct === 100 ? '原尺寸' : '小 ' + (100 - e.pct) + '%'} · ${e.size}</div><a class="btn" style="padding:2px 8px" download="${e.name}" href="${e.img}">下载</a></div>`);
+    if (j.graded) h += `<div style="text-align:center"><img src="${j.element}" style="image-rendering:auto"><div class="hint">未调色</div><a class="btn" style="padding:2px 8px" download="物体_未调色.png" href="${j.element}">下载</a></div>`;
+    h += '</div></div><div class="savehint">点击“保存原尺寸 PNG”直接下载原始透明 PNG；“全部打包下载”保存为 zip。</div>';
+    if (location.hostname === '127.0.0.1' || location.hostname === 'localhost') h += `<div class="actions"><button class="btn" onclick='reveal(${JSON.stringify(j.dir)})'>在访达中打开输出文件夹</button></div>`;
+    out.innerHTML = h;
+    if(kind==='icon121'){
+      const main=out.querySelector('.big'),tools=document.createElement('div');
+      tools.className='saveTools';
+      const file=window.PNGSave.pngFile(j.icon,'Icon_121.png');
+      const save=document.createElement('a');save.className='btn';save.download=file.name;save.href=j.icon;save.textContent='保存原图 PNG';
+      tools.append(save);
+      if(navigator.share && navigator.canShare?.({files:[file]})){
+        const share=document.createElement('button');share.className='btn';share.textContent='系统分享';
+        share.onclick=async()=>{try{await navigator.share({files:[file]});}catch(e){if(e.name!=='AbortError')toast('请长按成品图片保存');}};
+        tools.append(share);
+      }
+      const hint=document.createElement('span');hint.textContent='也可长按上方图片保存';tools.append(hint);
+      main.append(tools);
+      if(matchMedia('(max-width:820px)').matches&&curTab()==='i121')main.scrollIntoView({block:'start'});
+    }
+  } catch (e) { const warn=document.createElement('div');warn.className='msg err';warn.textContent='处理失败，'+e.message;out.replaceChildren(warn); }
+  finally { btn.disabled = false; btn.textContent = label; }
+};
+$('#go-line').onclick = () => runPL('line');
+</script>
+<script id="png-save">
+// Preserve original PNG bytes. Native download links are ready before click.
+(() => {
+  const active=new Map();
+  function pngFile(source,name){
+    const match=/^data:image\/png;base64,(.+)$/s.exec(source);
+    if(!match)throw new Error('没有找到原尺寸 PNG，请重新生成。');
+    return new File([Uint8Array.from(atob(match[1]),c=>c.charCodeAt(0))],name,{type:'image/png'});
+  }
+  function download(file){
+    const href=URL.createObjectURL(file),a=document.createElement('a');
+    a.href=href;a.download=file.name;document.body.append(a);a.click();a.remove();
+    setTimeout(()=>URL.revokeObjectURL(href),60000);return 'download-requested';
+  }
+  function upgrade(){
+    for(const [a,url] of active)if(!a.isConnected){URL.revokeObjectURL(url);active.delete(a);}
+    for(const button of document.querySelectorAll('button.png-save[data-png]')){
+      try{
+        const file=pngFile(button.dataset.png,button.dataset.filename),a=document.createElement('a');
+        a.className=button.className;a.textContent=button.textContent;a.download=file.name;
+        a.href=URL.createObjectURL(file);a.dataset.png=button.dataset.png;a.dataset.filename=file.name;
+        a.dataset.originalBytes=String(file.size);a.setAttribute('role','button');
+        active.set(a,a.href);button.replaceWith(a);
+      }catch(error){button.disabled=true;button.textContent=error.message;}
+    }
+  }
+  window.PNGSave={pngFile,save:download,upgrade};
+  new MutationObserver(upgrade).observe(document.documentElement,{childList:true,subtree:true});
+  document.addEventListener('click',event=>{
+    const a=event.target.closest?.('a.png-save');if(!a)return;
+    // Default browser download: no share sheet, canvas, screenshot or resize.
+    const box=a.closest('.out');let hint=box?.querySelector('.png-save-status');
+    if(!hint&&box){hint=document.createElement('p');hint.className='hint png-save-status';hint.setAttribute('role','status');box.prepend(hint);}
+    if(hint)hint.textContent='已请求下载原始 PNG 文件；保留生成时的像素尺寸与透明通道。';
+  });
+  upgrade();
+})();
+
+</script>
+<script>
+// Uses the page's existing local Python worker and native-size PNG saver.
+let bormannPresets=[], bormannKey=null;
+const bormannInputs={};
+function bormannCurrent(){return bormannPresets.find(p=>p.id===bormannKey);}
+function bormannImages(){return bormannInputs[bormannKey] ||= {};}
+function bormannUpdateUpload(){
+  const slot=$('#b-slot').value, image=bormannImages()[slot], im=$('#b-upload-preview');
+  im.hidden=!image;if(image)im.src=image;else im.removeAttribute('src');
+  $('#b-upload-label').textContent=image?'已替换此位置；再次选择可更换图片':'选择图片，或拖入／粘贴透明 PNG';
+  const p=bormannCurrent();
+  $('#b-upload-list').textContent='已替换：'+(p.slots.filter(s=>bormannImages()[s.id]).map(s=>s.label).join('、')||'无');
+}
+function bormannSetFile(file){
+  if(!file||!file.type.startsWith('image/')){toast('请选择图片');return;}
+  const key=bormannKey, slot=$('#b-slot').value, reader=new FileReader();
+  reader.onload=()=>{(bormannInputs[key] ||= {})[slot]=reader.result;if(key===bormannKey)bormannUpdateUpload();};
+  reader.readAsDataURL(file);
+}
+function bormannSelect(p){
+  bormannKey=p.id;
+  document.querySelectorAll('#b-gallery .pc').forEach(x=>x.classList.toggle('on',x.dataset.key===p.id));
+  $('#b-slot').replaceChildren(...p.slots.map(s=>{const o=document.createElement('option');o.value=s.id;o.textContent=s.label;return o;}));
+  $('#b-note').textContent=p.note;
+  $('#b-file').value='';bormannUpdateUpload();
+  const box=$('#out-bor');box.replaceChildren();
+  const ref=document.createElement('div');ref.className='card big';
+  const title=document.createElement('div');title.className='t';title.textContent='Photoshop 工程参考 · 120×120';
+  const img=document.createElement('img');img.src='img/thumb/'+p.scene+'.png';img.alt=p.label+' 工程参考';ref.append(title,img);box.append(ref);
+}
+fetch('/api/presets').then(r=>r.json()).then(P=>{
+  bormannPresets=P.bormann || [];
+  for(const p of bormannPresets){
+    const b=document.createElement('button');b.type='button';b.className='pc';b.dataset.key=p.id;b.style.textAlign='left';
+    const im=document.createElement('img');im.src='img/thumb/'+p.scene+'.png';im.alt=p.label;
+    const label=document.createElement('div');label.textContent=p.label;b.append(im,label);
+    b.onclick=()=>bormannSelect(p);$('#b-gallery').append(b);
+  }
+  if(bormannPresets.length)bormannSelect(bormannPresets.find(p=>p.id==='sa_building') || bormannPresets[0]);
+}).catch(e=>{$('#b-note').textContent='预设加载失败：'+e.message;});
+$('#b-slot').onchange=()=>{$('#b-file').value='';bormannUpdateUpload();};
+$('#b-file').onchange=e=>bormannSetFile(e.target.files[0]);
+$('#b-drop').ondragover=e=>{e.preventDefault();};
+$('#b-drop').ondrop=e=>{e.preventDefault();bormannSetFile(e.dataTransfer.files[0]);};
+$('#b-clear').onclick=()=>{delete bormannImages()[$('#b-slot').value];$('#b-file').value='';bormannUpdateUpload();};
+$('#b-reset').onclick=()=>{bormannInputs[bormannKey]={};$('#b-file').value='';bormannUpdateUpload();};
+$('#go-bor').onclick=()=>run('bormann',{
+  preset:bormannKey, images:{...bormannImages()}, only:Number($('#b-slot').value),
+  keep_originals:$('#b-keep').checked,grade:$('#b-grade').checked,...exportOpts('bor')
+},$('#out-bor'),$('#go-bor'));
+
+// ---- glowing emblem (Mute 2026 recipe)
+const GLOW_PRESET_MAP = {
+  orange: { core: '#FFFCEF', inner: '#F46610', outer: '#F85206' },
+  red:    { core: '#FFF2F0', inner: '#E12018', outer: '#D2100C' },
+  gold:   { core: '#FFFDEC', inner: '#F5B018', outer: '#E8860A' },
+  cyan:   { core: '#F0FDFF', inner: '#1CB9F5', outer: '#0C84F0' },
+  green:  { core: '#F2FFF2', inner: '#2AD644', outer: '#12B030' },
+  purple: { core: '#FDF2FF', inner: '#C038F0', outer: '#8C18D8' },
+};
+let glowPreset = 'orange';
+function runGlowEmblem() {
+  return run('glow_emblem', Object.assign({
+    image: files.glowimg || null,
+    preset: glowPreset,
+    core: $('#gl_core').value,
+    inner: $('#gl_inner').value,
+    outer: $('#gl_outer').value,
+    canvas_mode: $('#gl_canvas').value,
+    alpha_mode: $('#gl_alpha').value,
+    inner_size: +$('#gl_in_sz').value,
+    inner_opacity: +$('#gl_in_op').value,
+    outer_size: +$('#gl_out_sz').value,
+    outer_opacity: +$('#gl_out_op').value,
+    outer_range: +$('#gl_out_rng').value,
+    pad: +$('#gl_pad').value,
+    auto_scale: $('#gl_autoscale').checked,
+    trim_tight: true,
+  }, exportOpts('glow')), $('#out-glow'), $('#go-glow'));
+}
+function refreshGlowIfReady() {
+  if (files.glowimg && $('#out-glow img') && !$('#go-glow').disabled) runGlowEmblem();
+}
+document.querySelectorAll('#glow-presets .glow-pre').forEach(btn => {
+  btn.onclick = () => {
+    glowPreset = btn.dataset.preset;
+    document.querySelectorAll('#glow-presets .glow-pre').forEach(x => x.classList.toggle('on', x === btn));
+    const c = GLOW_PRESET_MAP[glowPreset];
+    if (c) { $('#gl_core').value = c.core; $('#gl_inner').value = c.inner; $('#gl_outer').value = c.outer; }
+    refreshGlowIfReady();
+  };
+});
+['#gl_core', '#gl_inner', '#gl_outer', '#gl_canvas', '#gl_alpha', '#gl_in_sz', '#gl_in_op', '#gl_out_sz', '#gl_out_op', '#gl_out_rng', '#gl_pad', '#gl_autoscale'].forEach(sel => {
+  const el = $(sel);
+  if (el) el.addEventListener('change', refreshGlowIfReady);
+});
+$('#gl_darkbg').onchange = () => $('#out-glow').classList.toggle('dark-bg', $('#gl_darkbg').checked);
+$('#go-glow').onclick = runGlowEmblem;
+
+</script>
+
+</body></html>
