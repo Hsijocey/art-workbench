@@ -6,7 +6,7 @@
 #profileStrip button[aria-pressed=true]{color:#e7efff;border-color:#536ea4;background:#283c60;font-weight:650}
 #profileStrip #spySample{margin-left:auto;color:#adcaff;border-color:#394762}
 @media(max-width:540px){#profileStrip{padding:8px;gap:4px}#profileStrip button{font-size:12px;padding:5px 7px}#profileStrip #spySample{margin-left:0}}
-</style></head><body>
+</style><style>#profileStrip #spOpen{color:#b5d6ff;border-color:#3d526d}</style></head><body>
 <header class="studio-bar">
     <a href="./" class="studio-brand" aria-label="IPV 质感台首页"><span class="studio-mark" aria-hidden="true"><i></i><i></i><i></i><i></i></span><h1>IPV <span>质感台</span></h1></a>
     <nav class="studio-modes" aria-label="工作模式"><button id="tabAdapt" aria-pressed="true">素材编辑</button><button id="tabProject" aria-pressed="false">工程图层</button></nav>
@@ -29,7 +29,7 @@
         <div id="profileStrip" role="group" aria-label="渲染预设">
  <button data-recipe="705" aria-pressed="true">效果 1 · 工人</button>
  <button data-recipe="836" aria-pressed="false">效果 2 · 斯派</button>
- <button id="spySample">载入斯派底图</button>
+ <button id="spOpen">逐层看头像 · 25 步</button><button id="spySample">载入斯派底图</button>
 </div>
 <div id="layerPreviewNotice" class="layer-preview-notice" role="status" hidden=""><strong>正在单独预览当前层：<span id="layerPreviewName">原始图层</span></strong><p>其他图层暂不显示，原图层未删除。保存成品仍导出全部可见图层；单层请用“保存当前层 PNG”。</p><button id="showAllLayers" class="primary">返回全部图层</button></div><div id="stageResultNotice" class="stage-result-notice" role="status" hidden=""><strong>已回到：<span id="stageResultName">完整成品 · 全部已开启效果</span></strong><p>预览与 PNG 导出使用此阶段，后续效果暂不显示；原有参数和图层保留。调整图层时会恢复完整成品。</p><button id="returnToFinal" type="button" class="primary">返回完整成品</button></div>
         <div class="canvases" data-mode="compare">
@@ -1170,8 +1170,42 @@
 <script src="assets/color-lookup.js"></script>
 <script src="assets/inner-bevel.js"></script>
 <script id="surfaceCleanEngine" src="assets/surface-smoothing.js"></script>
-<script src="assets/spy.js"></script>
-<script src="assets/workbench.js?v=spy2"></script>
+<dialog id="spTour" aria-labelledby="spTitle">
+ <header><div><small>斯派 2　/　原工程 881 组</small><h2 id="spTitle">头像从底图到成品</h2></div><button id="spClose" aria-label="关闭">关闭</button></header>
+ <div class="spLayout"><section>
+ <div class="spPair"><figure><figcaption id="spLeft">01　原图底层</figcaption><canvas id="spA" width="74" height="80"></canvas></figure>
+ <figure><figcaption id="spCaption"></figcaption><canvas id="spB" width="74" height="80"></canvas></figure></div>
+ <div class="spBar"><button id="spPrev">上一步</button><input id="spRange" type="range" min="1" max="25" value="25" aria-label="合成步骤"><button id="spNext">下一步</button></div>
+ <div class="spBtns"><button id="spSwitch">对比上一步</button><button id="spSolo">看单层</button><a id="spSave" download>保存这一步</a></div>
+ <p id="spInfo"></p>
+ <div class="spNative"><img id="spNative" alt="原工程保存预览"><div><b>原工程预览</b><p>右上角是对照图，中央是处理后的头像。上方按图层从下往上合成，仅放大中央主体。保存的 PNG 保留原画布位置。</p></div></div>
+ </section><aside id="spList" aria-label="选择原工程图层"></aside></div>
+</dialog>
+<style>
+#spTour{--line:#36404b;box-sizing:border-box;width:min(945px,96vw);max-width:96vw;max-height:94dvh;overflow:auto;padding:22px;background:#14181e;color:#f1f4fb;border:1px solid #434d59;border-radius:16px;font:14px/1.5 "Microsoft YaHei",sans-serif;text-align:left;color-scheme:dark}
+#spTour::backdrop{background:#05080ccc}#spTour *{box-sizing:border-box}
+#spTour header,.spBar,.spBtns,.spNative,#spList button{display:flex;align-items:center;gap:10px}
+#spTour header{justify-content:space-between;margin-bottom:16px}#spTour h2{margin:4px 0;font-size:22px;font-weight:650;color:#fff}#spTour small,#spList span{font:12px/1.5 Consolas,monospace;color:#93b6da}
+#spTour button,#spTour a{font:inherit;border-radius:7px;padding:6px 11px;background:#222b36;border:1px solid var(--line);cursor:pointer;color:#e6ebf3;text-decoration:none;min-height:34px;white-space:nowrap}
+#spTour button:disabled{opacity:.42;cursor:default}#spTour button:hover:not(:disabled),#spTour a:hover{background:#314258}
+#spTour .spLayout{display:grid;grid-template-columns:minmax(0,1fr) 267px;gap:20px}
+#spTour .spPair{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+#spTour figure{margin:0;min-width:0;border-radius:8px;background:#252d37;overflow:hidden}
+#spTour figcaption{padding:10px 12px;font-size:14px;font-weight:600;text-align:left;white-space:nowrap;color:#e6effb}
+#spTour canvas{display:block;width:100%;height:auto;image-rendering:pixelated;background:#575757;max-width:none;border-radius:0}
+#spTour .spBar{margin:16px 0 12px}#spRange{flex:1;width:0;min-width:42px;accent-color:#a9cbfc}
+#spTour .spBtns{flex-wrap:wrap;gap:6px}#spTour #spSave{margin-left:auto;color:#b5d5ff}#spTour p{color:#aeb9c9;margin:6px 0;line-height:1.65;font-size:13px}
+#spTour #spInfo{margin:13px 0;color:#c7d8ed}#spTour .spNative{border-top:1px solid var(--line);padding-top:12px;gap:15px}
+#spTour .spNative img{width:106px;height:106px;border-radius:7px}
+#spTour #spList{display:block;background:#1b2129;padding:6px;border:1px solid var(--line);border-radius:10px;overflow:auto;max-height:612px;scrollbar-width:thin}
+#spTour #spList button{width:100%;padding:7px 8px;min-height:39px;color:#dae2ed;border:1px solid transparent;background:none;text-align:left;font-size:13px}
+#spTour #spList button[aria-current=true]{background:#253e55;border-color:#45678b;color:#fff}
+#spList small{margin-left:auto}#spTour #spList button:hover{background:#293447}
+@media(max-width:740px){#spTour{padding:13px;font-size:12px}#spTour .spLayout{grid-template-columns:1fr;gap:10px}#spTour #spList{max-height:196px}#spTour .spNative img{width:83px;height:83px}#spTour figcaption{padding:7px;font-size:12px}#spTour button,#spTour a{padding:5px 7px}#spTour h2{font-size:18px}}
+</style>
+
+<script src="assets/spy.js?v=881-1"></script>
+<script src="assets/workbench.js?v=881-1"></script>
 <script src="assets/studio.js"></script>
 </body>
 </html>
